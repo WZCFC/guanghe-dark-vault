@@ -166,6 +166,7 @@
         if (result.effect === 'continued') {
           const hit = state.run?.checkpoint?.status === 'hit';
           cue(hit ? 'loss' : 'round');
+          fx.transition(gameArea.querySelector('.lot-banner'));
           if (hit) fx.confirm(gameArea.querySelector('.checkpoint.hit'), 'risk');
         }
         if (result.effect === 'revealed' || (result.effect === 'settled' && result.report?.reason === 'limit')) {
@@ -181,8 +182,9 @@
         } else if (newReceipt?.rounds) fx.confirm(gameArea.querySelector('.settle-head'), 'settled');
         if (newReceipt?.rounds) window.DarkVaultSurvey.remind(gameArea.querySelector('.settlement'));
       }
-      if (result.changed && result.effect !== 'slots-spun' && state.wallet > oldState.wallet) {
+      if (result.changed && result.effect !== 'slots-spun' && state.wallet !== oldState.wallet) {
         fx.confirm($('#wallet-count'), 'wallet');
+        fx.walletDelta(state.wallet - oldState.wallet);
       }
       return result;
     } catch (error) {
@@ -287,6 +289,7 @@
   }
 
   function renderCollection() {
+    if (screen !== 'collection') return;
     $('#collection-count').textContent = `${state.collection.length} / ${game.COLLECTION_ITEMS.length} 已解锁`;
     $('#collection-shelf').innerHTML = view.collection(state, collectionFilter, collectionGrade);
     document.querySelectorAll('[data-filter]').forEach(button => {
@@ -391,8 +394,10 @@
       if (link.dataset.nav === navTarget) link.setAttribute('aria-current', target === navTarget ? 'page' : 'location');
       else link.removeAttribute('aria-current');
     });
+    if (changed) fx.transition(pages.get(target));
     if (push && location.hash !== `#${target}`) window.history.pushState(null, '', `#${target}`);
     refreshAfk(gameNow());
+    if (target === 'collection' && changed) renderCollection();
     if (target === 'slots' && changed && !spinning) $('#slots-machine').innerHTML = view.slots(state);
     if (target === 'arena') {
       if (changed) renderArena(true);
@@ -704,6 +709,7 @@
     $('.scan-piece[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
     button.setAttribute('aria-pressed', 'true');
     $('#scan-detail').innerHTML = view.scanDetails(item, index);
+    fx.confirm($('#scan-detail'), 'inspected');
   }
 
   async function spinSlots(button) {
@@ -730,6 +736,7 @@
         const won = payout.coins > 0 || payout.permits > 0;
         fx.confirm($(collectible ? '#slots .unlock-display' : '#slots .slot-result'), collectible ? 'collect' : won ? 'win' : 'miss', Boolean(collectible || won));
         window.DarkVaultSound.cue(collectible ? 'collect' : won ? 'win' : 'loss');
+        fx.walletDelta(payout.coins - game.SLOT_COST);
         if (payout.coins) fx.confirm($('#wallet-count'), 'wallet');
         announce(view.slotResult(payout));
       }

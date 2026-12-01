@@ -116,7 +116,8 @@
       return `<li><span>第 ${receipt.round} 轮 · ${safe(receipt.lot.name)}</span>
         <strong>${won ? signed(receipt.lot.value - ownPrice) + ' 筹码' : ownPrice == null ? '放弃' : '未拍到'}</strong></li>`;
     }).join('')}</ol>` : '';
-    return `<h2>${title}${snapshot.deadline ? ' · <span class="mono" data-online-clock></span>' : ''}</h2>
+    return `<header class="room-hud"><div><span>${scored ? '结算完成' : phase === 'bidding' ? '暗标开放' : '统一揭标'}</span><h2>${title}</h2></div>
+      <div><span>我的筹码</span><strong>${own.remaining}</strong></div>${snapshot.deadline ? '<div><span>本轮倒计时</span><strong data-online-clock></strong></div>' : ''}</header>
       ${winner ? `<p>最高净收益 · ${winner} · ${topNet} 筹码</p>` : ''}
       ${details}${recap}${scored && latest ? `<div class="battle-hook"><div><h4>和其他玩家比比出价</h4><p>${safe(onlineDiscussion(snapshot).title)}</p></div>
         <button class="button subtle" type="button" data-online="discuss">带这局去讨论</button></div>` : ''}`;

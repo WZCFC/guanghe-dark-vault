@@ -97,5 +97,35 @@
 
   // The tap strip is tiny and common. The reward strip stays on demand.
   if (!reduced.matches) new Image().src = 'assets/fx/tap.webp';
-  window.DarkVaultFx = { confirm };
+  let deltaTimer;
+  function walletDelta(value) {
+    const wallet = document.querySelector('.wallet');
+    if (!wallet || !value) return;
+    let delta = wallet.querySelector('.wallet-delta');
+    if (!delta) {
+      delta = document.createElement('span');
+      delta.className = 'wallet-delta';
+      delta.setAttribute('aria-hidden', 'true');
+      wallet.append(delta);
+    }
+    delta.textContent = (value > 0 ? '+' : '−') + Math.abs(value);
+    delta.dataset.direction = value > 0 ? 'in' : 'out';
+    clearTimeout(deltaTimer);
+    deltaTimer = setTimeout(() => delta.remove(), 1350);
+  }
+  let shutter;
+  function transition(destination) {
+    shutter?.remove();
+    if (!destination || reduced.matches || document.hidden) return;
+    const frame = document.createElement('div');
+    frame.className = 'dispatch-shutter';
+    frame.setAttribute('aria-hidden', 'true');
+    frame.append(...Array.from({ length: 3 }, () => document.createElement('i')));
+    destination.prepend(frame);
+    shutter = frame;
+    const finish = () => { frame.remove(); if (shutter === frame) shutter = null; };
+    frame.lastElementChild.addEventListener('animationend', finish, { once: true });
+    setTimeout(finish, 400);
+  }
+  window.DarkVaultFx = { confirm, walletDelta, transition };
 })();

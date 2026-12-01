@@ -18,7 +18,7 @@
   } catch {}
 
   root.innerHTML = `<article class="panel discussion-desk">
-    <div class="discussion-head"><h2>战报讨论</h2><div>
+    <div class="discussion-head"><div class="forum-heading"><h2>战报讨论</h2><span id="forum-count" hidden></span></div><div>
       <button type="button" class="button subtle small" data-forum="refresh">刷新</button>
       <button type="button" class="button primary small" data-forum="compose">发起讨论</button>
     </div></div>
@@ -31,6 +31,8 @@
   const content = root.querySelector('#forum-content');
   const threadId = () => location.hash.match(/^#community\/([a-f0-9]{32})$/)?.[1] ?? '';
   const author = id => `玩家 ${safe(id.slice(0, 6).toUpperCase())}`;
+  const count = root.querySelector('#forum-count');
+  const stamp = value => new Intl.DateTimeFormat('zh-CN', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit', timeZone:'Asia/Shanghai'}).format(value);
   const heading = () => content.querySelector('[data-forum-title]');
 
   function stash() {
@@ -76,19 +78,23 @@
   }
 
   function drawFeed({ threads }) {
+    count.hidden = false;
+    count.textContent = `最近 ${threads.length} 篇`;
     content.innerHTML = threads.length ? `<ul class="thread-feed">${threads.map(thread => `<li>
+      <div class="thread-by"><i class="sender-mark" aria-hidden="true"></i>${author(thread.author)}<time datetime="${new Date(thread.created).toISOString()}">${stamp(thread.created)}</time></div>
       <a href="#community/${safe(thread.id)}"><strong>${safe(thread.title)}</strong><span>${thread.replies} 条回复</span></a>
-      <p>${safe(thread.body)}</p><small>${author(thread.author)}</small></li>`).join('')}</ul>`
-      : '<p class="discussion-empty">这里还没有公开讨论。可以打完一局，带着最难判断的那一箱来问问大家。</p>';
+      <p>${safe(thread.body)}</p></li>`).join('')}</ul>`
+      : '<div class="discussion-empty feed-empty"><i class="receiver" aria-hidden="true"></i><strong>等第一份战报</strong><p>哪一箱最难估价？把你的出价发出来，邀请玩家一起复盘。</p></div>';
   }
 
   function drawThread({ thread, replies }, draftReply = '') {
+    count.hidden = true;
     content.innerHTML = `<a class="text-button" href="#community">返回全部讨论</a>
-      <h3 data-forum-title tabindex="-1">${safe(thread.title)}</h3><small>${author(thread.author)}</small>
+      <h3 data-forum-title tabindex="-1">${safe(thread.title)}</h3><div class="thread-by"><i class="sender-mark" aria-hidden="true"></i>${author(thread.author)}<time>${stamp(thread.created)}</time></div>
       ${thread.attachment ? `<p class="battle-attachment">${safe(thread.attachment)}</p>` : ''}
       <p class="discussion-post">${safe(thread.body)}</p>
       <h4>玩家回复</h4>
-      ${replies.length ? `<ol class="thread-replies">${replies.map(reply => `<li><strong>${author(reply.author)}</strong><p>${safe(reply.body)}</p></li>`).join('')}</ol>`
+      ${replies.length ? `<ol class="thread-replies">${replies.map(reply => `<li><div class="thread-by"><i class="sender-mark" aria-hidden="true"></i>${author(reply.author)}<time>${stamp(reply.created)}</time></div><p>${safe(reply.body)}</p></li>`).join('')}</ol>`
         : '<p class="discussion-empty">还没有回复。说说你会出多少。</p>'}
       <form class="discussion-form" data-forum-form="reply" data-thread="${safe(thread.id)}">
         <label for="discussion-reply">你的回复</label><textarea id="discussion-reply" name="body" rows="2" maxlength="500" required>${safe(draftReply)}</textarea>
@@ -104,18 +110,21 @@
     const generation = ++loadCount;
     const previousInput = content.querySelector('textarea');
     const previousReply = previousInput?.form.dataset.thread === id ? previousInput.value : '';
-    if (!force) content.replaceChildren();
+    if (!force) { count.hidden = true; content.replaceChildren(); }
+    content.setAttribute('aria-busy', 'true');
     status.textContent = '正在加载讨论…';
     try {
       const data = await request(id ? '?id=' + id : '');
       if (generation !== loadCount) return;
       if (id) {
-        drawThread(data, previousReply);
-        if (!force) heading()?.focus({ preventScroll: true });
+        drawThread(data, content.querySelector('textarea')?.value ?? previousReply);
+        if (!force) { heading()?.focus({ preventScroll: true }); window.DarkVaultFx.transition(content); }
       } else drawFeed(data);
       status.textContent = '';
     } catch (error) {
-      if (generation === loadCount) status.textContent = error.message;
+      if (generation === loadCount) { loadedThread = null; status.textContent = error.message; }
+    } finally {
+      if (generation === loadCount) content.removeAttribute('aria-busy');
     }
   }
 
@@ -147,6 +156,8 @@
     publishing = true;
     const button = form.querySelector('button[type="submit"]');
     button.disabled = true;
+    const originalLabel = button.textContent;
+    button.textContent = '正在发布…';
     const isThread = form.dataset.forumForm === 'thread';
     try {
       if (!audienceToken) {
@@ -167,7 +178,10 @@
         drawComposer();
         location.hash = 'community/' + data.thread.id;
       } else if (threadId() === data.thread.id) {
+        ++loadCount;
+        content.removeAttribute('aria-busy');
         drawThread(data);
+        window.DarkVaultFx.confirm(content.querySelector('.thread-replies > li:last-child'), 'posted');
         content.querySelector('textarea')?.focus({ preventScroll: true });
         status.textContent = '回复已发布。';
       }
@@ -175,12 +189,13 @@
       status.textContent = error.message || '发布暂未完成，请重试。';
     } finally {
       button.disabled = false;
+      button.textContent = originalLabel;
       publishing = false;
     }
   });
 
   document.addEventListener('vault-screen', () => {
-    if (page.hidden) loadedThread = null;
+    if (page.hidden) { loadedThread = null; ++loadCount; }
     else void load();
   });
   drawComposer();
