@@ -49,4 +49,9 @@ test('unique people, unique runs, traffic isolation and the exact third-round co
   assert.deepEqual(pair('test','all','start'), [1,1]);
   assert.deepEqual(pair('live','online','start'), [2,1]);
   assert.ok((await (await read(env,'github')).json()).rows.every(r=>r.traffic==='test'));
+  env.VAULT_FUNNEL_TEST_VISITORS=a;
+  const moved=(await (await read(env,'full')).json()).rows;
+  assert.ok(!moved.some(r=>r.traffic==='live'&&r.mode==='solo'));
+  assert.deepEqual(moved.filter(r=>r.traffic==='test' && r.step==='awardable3_continued').map(r=>[r.people,r.runs]),[[1,1]]);
+  assert.equal(moved.find(r=>r.traffic==='live'&&r.mode==='all'&&r.step==='visit').people,1);
 });

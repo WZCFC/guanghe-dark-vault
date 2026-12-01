@@ -12,6 +12,7 @@
     if (param === 'test' || param === 'live') sessionStorage.setItem(trafficKey, param);
     traffic = sessionStorage.getItem(trafficKey) === 'test' ? 'test' : 'live';
   } catch {}
+  if (navigator.webdriver) traffic = 'test';
   const pending = new Map();
   let visitor, timer, sending = false, retry = 1000, lastRoom = '';
   const early = [];
