@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="application-version" content="35">
+  <meta name="application-version" content="36">
   <meta name="theme-color" content="#edf0ef">
   <meta name="description" content="光核玩家社区实践活动。搜集箱签线索，暗标竞价，再决定继续搜仓还是带货撤离。">
   <title>暗仓竞拍 · 光核实践活动</title>
@@ -51,13 +51,14 @@
   <link rel="stylesheet" href="styles.css?v=31">
   <link rel="stylesheet" href="rail-slots.css?v=34">
   <link rel="stylesheet" href="supply-dock.css?v=35">
+  <link rel="stylesheet" href="collection-gallery.css?v=36">
   <script src="game.js?v=33" defer></script>
-  <script src="views.js?v=34" defer></script>
-  <script src="guide.js?v=33" defer></script>
+  <script src="views.js?v=36" defer></script>
+  <script src="guide.js?v=36" defer></script>
   <script src="sound.js?v=25" defer></script>
   <script src="feedback-fx.js?v=31" defer></script>
   <script src="survey.js?v=26" defer></script>
-  <script src="app.js?v=35" defer></script>
+  <script src="app.js?v=36" defer></script>
   <script src="welcome.js?v=33" defer></script>
   <link rel="stylesheet" href="pages.css?v=25">
 </head>
@@ -201,11 +202,13 @@
       </section>
 
       <section class="section collection" id="collection" hidden tabindex="-1" aria-labelledby="collection-heading">
-        <div class="section-head">
+        <div class="section-head gallery-head">
           <h1 id="collection-heading" data-help-topic="collection">收藏室</h1>
-          <span class="collection-count" id="collection-count" aria-live="polite"></span>
+          <div class="gallery-total"><span>入藏进度</span><strong id="collection-count" aria-live="polite"></strong><progress id="collection-progress" aria-label="总入藏进度"></progress></div>
         </div>
-        <div class="collection-filters" role="group" aria-label="筛选收藏">
+        <section id="gallery-stage" class="gallery-stage" aria-label="主展台"></section>
+        <div class="gallery-directory"><h2>馆藏目录</h2>
+        <div class="collection-filters" role="group" aria-label="筛选馆藏目录">
           <button type="button" data-action="filter-collection" data-filter="all" aria-pressed="true" aria-controls="collection-shelf">全部</button>
           <button type="button" data-action="filter-collection" data-filter="owned" aria-pressed="false" aria-controls="collection-shelf">已解锁</button>
           <button type="button" data-action="filter-collection" data-filter="locked" aria-pressed="false" aria-controls="collection-shelf">未解锁</button>
@@ -213,6 +216,7 @@
             <option value="all">全部品质</option><option value="white">白色</option><option value="green">绿色</option><option value="blue">蓝色</option>
             <option value="purple">紫色</option><option value="orange">橙色</option><option value="red">红色</option>
           </select>
+        </div>
         </div>
         <div id="collection-shelf"></div>
       </section>
