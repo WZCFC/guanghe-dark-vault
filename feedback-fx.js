@@ -114,14 +114,14 @@
     deltaTimer = setTimeout(() => delta.remove(), 1350);
   }
   let shutter;
-  function transition(destination) {
+  function transition() {
     shutter?.remove();
-    if (!destination || reduced.matches || document.hidden) return;
+    if (reduced.matches || document.hidden) return;
     const frame = document.createElement('div');
     frame.className = 'dispatch-shutter';
     frame.setAttribute('aria-hidden', 'true');
     frame.append(...Array.from({ length: 3 }, () => document.createElement('i')));
-    destination.prepend(frame);
+    document.body.append(frame);
     shutter = frame;
     const finish = () => { frame.remove(); if (shutter === frame) shutter = null; };
     frame.lastElementChild.addEventListener('animationend', finish, { once: true });

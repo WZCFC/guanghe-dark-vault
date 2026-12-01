@@ -166,7 +166,7 @@
         if (result.effect === 'continued') {
           const hit = state.run?.checkpoint?.status === 'hit';
           cue(hit ? 'loss' : 'round');
-          fx.transition(gameArea.querySelector('.lot-banner'));
+          fx.transition();
           if (hit) fx.confirm(gameArea.querySelector('.checkpoint.hit'), 'risk');
         }
         if (result.effect === 'revealed' || (result.effect === 'settled' && result.report?.reason === 'limit')) {
@@ -398,7 +398,7 @@
       if (link.dataset.nav === navTarget) link.setAttribute('aria-current', target === navTarget ? 'page' : 'location');
       else link.removeAttribute('aria-current');
     });
-    if (changed) fx.transition(pages.get(target));
+    if (changed) fx.transition();
     if (push && location.hash !== `#${target}`) window.history.pushState(null, '', `#${target}`);
     refreshAfk(gameNow());
     if (target === 'collection' && changed) renderCollection();
