@@ -236,6 +236,7 @@
       } else {
         const previous = room;
         room = data;
+        window.DarkVaultFunnel?.online(room);
         code = data.code;
         clockOffset = data.now - Date.now();
         completed = Boolean(previous && previous.phase !== 'done' && room.phase === 'done');

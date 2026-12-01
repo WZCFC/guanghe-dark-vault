@@ -24,6 +24,7 @@ function createRoom(mode, token, now) {
 function beginRoom(room, now) {
   const game = globalThis.DarkVaultGame;
   const { state } = game.reduce(game.createState(), { type: 'start' }, { now });
+  room.trackingId = state.run.trackingId;
   room.lots = state.run.lots.slice(0, ROOM_ROUNDS).map(lot => {
     const { id, name, low, high, reserve, value, scanLow, scanHigh } = lot;
     const pieces = game.boxItems(lot).map(({ quality, column, row, width, height, shape, label, tiles, categories, low, high }) =>
@@ -77,7 +78,7 @@ function roomView(room, token, now) {
   const scan = room.phase === 'bidding' && scans.includes(room.round) && lot.pieces
     ? { low: lot.scanLow, high: lot.scanHigh, pieces: lot.pieces } : null;
   return {
-    code: room.code, mode: room.mode, phase: room.phase,
+    code: room.code, trackingId: room.trackingId, mode: room.mode, phase: room.phase,
     hostSeat: room.hostSeat, selfSeat: self?.seat, selfBid: self?.bid,
     capacity: room.mode === 'quick' ? 2 : ROOM_CAPACITY,
     round: room.round, rounds: ROOM_ROUNDS, now, deadline: room.deadline,

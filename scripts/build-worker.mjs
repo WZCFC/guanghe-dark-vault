@@ -23,6 +23,7 @@ const game = await readFile('dist/game.js', 'utf8');
 const rooms = await readFile('worker/rooms.mjs', 'utf8');
 const discussions = await readFile('worker/discussions.mjs', 'utf8');
 const accounts = await readFile('worker/accounts.mjs', 'utf8');
+const funnel = await readFile('worker/funnel.mjs', 'utf8');
 const worker = await readFile('worker/index.mjs', 'utf8');
 await mkdir('dist/server', { recursive: true });
 await writeFile('dist/server/index.js', [
@@ -31,5 +32,6 @@ await writeFile('dist/server/index.js', [
   rooms,
   discussions,
   accounts,
+  funnel,
   worker,
 ].join('\n'));

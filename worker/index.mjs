@@ -50,6 +50,13 @@ function serveAsset(request, path) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/api/funnel' || url.pathname === '/api/funnel/summary') {
+      try { return await funnelRequest(request, env, url.pathname); }
+      catch (error) {
+        console.error('Funnel storage unavailable:', error.name);
+        return new Response(null, { status: 503, headers: { 'Cache-Control': 'no-store' } });
+      }
+    }
     if (url.pathname === '/api/feedback') {
       try { return await feedbackRequest(request, env.DB); }
       catch (error) {

@@ -166,6 +166,7 @@
       }
       const changedTurn = turnChanged(oldState, state);
       const newReceipt = oldState.history[0]?.id !== state.history[0]?.id ? state.history[0] : null;
+      if (result.changed) window.DarkVaultFunnel?.solo(result, newReceipt, gameNow());
       if (!(spinning && result.effect === 'slots-spun') && (result.changed || changedTurn || oldState.wallet !== state.wallet || !canPersist)) renderHome();
       if (oldState.collection.length !== state.collection.length) renderCollection();
       if (screen === 'arena' && (changedTurn || result.effect === 'scanned' || (state.run && oldState.permits !== state.permits))) {
