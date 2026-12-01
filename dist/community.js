@@ -106,6 +106,7 @@
     if (page.hidden) return;
     const id = threadId();
     if (!force && loadedThread === id) return;
+    if (!force && loadedThread !== null) window.DarkVaultFx.transition();
     loadedThread = id;
     const generation = ++loadCount;
     const previousInput = content.querySelector('textarea');
@@ -118,7 +119,7 @@
       if (generation !== loadCount) return;
       if (id) {
         drawThread(data, content.querySelector('textarea')?.value ?? previousReply);
-        if (!force) { heading()?.focus({ preventScroll: true }); window.DarkVaultFx.transition(content); }
+        if (!force) heading()?.focus({ preventScroll: true });
       } else drawFeed(data);
       status.textContent = '';
     } catch (error) {
