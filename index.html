@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="application-version" content="38">
+  <meta name="application-version" content="39">
   <meta name="theme-color" content="#edf0ef">
   <meta name="description" content="光核玩家社区实践活动。搜集箱签线索，暗标竞价，再决定继续搜仓还是带货撤离。">
   <title>暗仓竞拍 · 光核实践活动</title>
@@ -54,12 +54,14 @@
   <link rel="stylesheet" href="collection-gallery.css?v=36">
   <link rel="stylesheet" href="port-hud.css?v=38">
   <script src="game.js?v=33" defer></script>
-  <script src="views.js?v=38" defer></script>
-  <script src="guide.js?v=36" defer></script>
+  <script src="views.js?v=39" defer></script>
+  <link rel="stylesheet" href="arena-desk.css?v=39">
+  <script src="guide.js?v=39" defer></script>
   <script src="sound.js?v=25" defer></script>
   <script src="feedback-fx.js?v=31" defer></script>
   <script src="survey.js?v=26" defer></script>
-  <script src="app.js?v=38" defer></script>
+  <script src="arena-coach.js?v=39" defer></script>
+  <script src="app.js?v=39" defer></script>
   <script src="welcome.js?v=33" defer></script>
   <link rel="stylesheet" href="pages.css?v=25">
 </head>
@@ -184,9 +186,12 @@
             <button data-sound-toggle class="button subtle small" type="button" aria-pressed="false" hidden>开启声音</button></div>
         </div>
         <div id="arena-lobby" class="arena-lobby">
-          <h3>准备接收货箱</h3>
-          <div class="lobby-controls"><button type="button" class="button primary" data-action="choose-scenario">选择竞拍场景 <span aria-hidden="true">→</span></button>
-            <a class="button subtle" href="https://guanghe-dark-vault.fc545123.chatgpt.site/#online">线上组队</a></div>
+          <div class="desk-window"><div class="desk-invitation"><h2>暗仓开标</h2>
+            <p>扫一眼货箱，押下你的暗标。<br>下一箱和到手的货，你选哪一个？</p></div></div>
+          <div class="desk-admission"><div class="desk-gate"><h3>卸货站</h3><p>免费入场 · 最多 5 轮</p></div>
+            <div class="lobby-controls"><button class="button primary" type="button" data-action="arena-first-start">入场竞拍 <span aria-hidden="true">→</span></button>
+              <button type="button" class="button subtle" data-action="choose-scenario">选择其他场景</button>
+              <a class="button subtle" href="https://guanghe-dark-vault.fc545123.chatgpt.site/#online">线上组队</a></div></div>
         </div>
         <div id="arena-screen"></div>
       </section>

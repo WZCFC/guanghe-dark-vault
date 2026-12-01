@@ -375,12 +375,22 @@
     gameArea.innerHTML = state.run ? view.board(state, draft, selection, now, scanning)
       : state.history[0] ? view.settlement(state.history[0], state, now) : '';
     guidance.decorate(gameArea);
-    if (state.run?.phase === 'decision') guidance.visit('risk', gameArea);
-    if (!state.run && state.history[0]) guidance.visit('receipt', gameArea);
+    if (screen === 'arena') renderCoach();
     if (permit && $('#use-permit')) $('#use-permit').checked = true;
     updateStepper();
     clock();
   }
+
+  function renderCoach() {
+    window.DarkVaultArenaCoach.render(state, accountName);
+  }
+
+  document.addEventListener('vault-arena-guide', () => {
+    if (screen === 'arena') {
+      window.DarkVaultArenaCoach.replay(state, accountName);
+      renderCoach();
+    }
+  });
 
   function focusStage() {
     if (dialog.hasAttribute('open')) return;
@@ -398,7 +408,7 @@
     const beam = layout.querySelector('.scan-beam');
     if (!beam) {
       if (document.activeElement === layout) layout.querySelector('.scan-piece[aria-pressed="true"]')?.focus({ preventScroll: true });
-      guidance.visit('scan', layout);
+      renderCoach();
       return;
     }
     const lot = state.run.lots[state.run.index];
@@ -411,7 +421,7 @@
       $('.scan-button').textContent = '已扫描';
       layout.querySelector('.scan-feedback').textContent = `6 × 4 格 · ${layout.querySelectorAll('.scan-piece').length} 件货物`;
       if (document.activeElement === layout) layout.querySelector('.scan-piece[aria-pressed="true"]')?.focus({ preventScroll: true });
-      guidance.visit('scan', layout);
+      renderCoach();
     }
     beam.addEventListener('animationend', finish, { once: true });
     beam.addEventListener('animationcancel', finish, { once: true });
@@ -450,7 +460,10 @@
       pages.get(target).focus({ preventScroll: true });
       window.scrollTo(0, 0);
     }
-    if (target !== 'arena' || (state.run?.phase !== 'decision' && (state.run || !state.history[0]))) guidance.visit(target, pages.get(target));
+    if (target !== 'arena') {
+      window.DarkVaultArenaCoach.hide();
+      guidance.visit(target, pages.get(target));
+    }
     document.dispatchEvent(new Event('vault-screen'));
   }
 
@@ -754,6 +767,8 @@
     button.setAttribute('aria-pressed', 'true');
     $('#scan-detail').innerHTML = view.scanDetails(item, index);
     fx.confirm($('#scan-detail'), 'inspected');
+    window.DarkVaultArenaCoach.inspect(state, accountName);
+    renderCoach();
   }
 
   async function spinSlots(button, practice) {
@@ -823,6 +838,7 @@
       if (item && state.collection.includes(item.name)) openDialog(item.name, view.collectibleDetail(item));
       return;
     }
+    if (action === 'arena-first-start') return start('receiving');
     if (action === 'choose-scenario') return chooseScenario();
     if (action === 'hub') return openHub(button.dataset.hub, button.dataset.target);
     if (action === 'start') return start(button.dataset.scenarioId);

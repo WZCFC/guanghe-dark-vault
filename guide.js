@@ -183,7 +183,9 @@
   panel.querySelector('.context-replay').addEventListener('click', () => {
     const button = anchor;
     close();
-    if (button?.isConnected) teach(button, true);
+    if (button?.dataset.help === 'arena') {
+      document.dispatchEvent(new Event('vault-arena-guide'));
+    } else if (button?.isConnected) teach(button, true);
   });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && anchor) {

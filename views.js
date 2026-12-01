@@ -353,7 +353,7 @@
     return `<section id="scan-layout" class="scan-layout" tabindex="-1" aria-labelledby="scan-layout-title"${scanning ? ' data-scanning' : ''}>
       <div class="scan-heading"><h3 id="scan-layout-title" data-help-topic="scan">箱内扫描图</h3><span class="scan-feedback" role="status">${scanning ? '正在扫描…' : `6 × 4 格 · ${items.length} 件货物`}</span></div>
       <div class="scan-body">
-        <div class="scan-grid" role="group" aria-label="箱内货物位置">${buttons}${scanning ? '<span class="scan-beam" aria-hidden="true"></span>' : ''}</div>
+        <div class="scan-plate"><div class="scan-grid" role="group" aria-label="箱内货物位置">${buttons}${scanning ? '<span class="scan-beam" aria-hidden="true"></span>' : ''}</div></div>
         <div class="scan-detail" id="scan-detail" aria-live="polite" aria-atomic="true">${scanDetails(items[active], active)}</div>
       </div>
     </section>`;
