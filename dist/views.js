@@ -208,7 +208,6 @@
         ${result?.collectible && !spinning && !practiceResult ? unlockDisplay([result.collectible]) : ''}
         </section>
         <section class="rail-ledger"><h3>货印册 <span>${stamps.length} / 3</span></h3><ul>${stampList}</ul><p>正式发车命中对应图案，即可盖章。</p></section>
-        <details class="rail-help"><summary>掉落与概率</summary><div><p>每格独立抽取。币牌 50%，藏品牌和道具牌各 25%。货单只改变返币。</p><p>恰好两币 37.5%，三币 12.5%，三色各一 18.75%。三张藏品牌或三张道具牌各约 1.56%，分别解锁红色藏品或获得护运签。红藏集齐后改返 20 币。</p><p>锁定器仅限标准件。首格固定后，两币 50%、三币 25%、其余 25% 无掉落。试机使用相同规则，钱包、道具和货印均不入账。</p></div></details>
       </aside>
     </div>`;
   }
