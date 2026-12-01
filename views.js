@@ -431,10 +431,10 @@
     const scenario = game.findScenario(run.scenarioId);
     const stages = Array.from({ length: game.ROUNDS }, (_, i) => `<li${i <= run.index ? ' class="filled"' : ''}></li>`).join('');
     const revealed = run.phase === 'decision';
-    return `<div class="arena-hud"><div><h3>${safe(scenario.name)}</h3><div class="hud-stage"><span class="mono">第 ${run.index + 1} / ${game.ROUNDS} 轮</span><ol class="stages" aria-hidden="true">${stages}</ol></div></div>
-      <div class="hud-stat"><span>余下时间</span><time id="run-clock" aria-label="余下时间">06:00</time></div>
-      <div class="hud-stat"><span>局内筹码</span><strong class="mono">${game.chipsLeft(run)}</strong></div>
-      <p class="hud-chip-tip">每净赚 ${game.CHIPS_PER_PROFIT_COIN} 筹码得 1 光核币</p></div>
+    return `<div class="arena-hud" data-phase="${revealed ? 'decision' : 'bidding'}"><div class="hud-location"><span class="phase-light">${revealed ? '已揭标 · 决定去留' : '暗标开放 · 等你出价'}</span><h3>${safe(scenario.name)}</h3><div class="hud-stage"><span class="mono">第 ${run.index + 1} / ${game.ROUNDS} 轮</span><ol class="stages" aria-hidden="true">${stages}</ol></div></div>
+      <div class="hud-stat hud-chips"><span>可用筹码</span><strong class="mono">${amount(game.chipsLeft(run))}</strong><small>净赚 ${game.CHIPS_PER_PROFIT_COIN} 筹码换 1 币</small></div>
+      <div class="hud-stat hud-cargo"><span>带出净值 · 筹码</span>${balance(game.runNet(run))}<small>持有 ${run.cargo.length} 箱</small></div>
+      <div class="hud-stat hud-clock"><span>撤离倒计时</span><time id="run-clock" aria-label="余下时间">06:00</time><small>剩余扫描 ${run.scans} 次</small></div></div>
       ${run.legacyEconomy ? '<p class="checkpoint">本局沿用开局时的拍品与参与条件，下次开局使用新版数值。</p>' : ''}
       <div class="board"><article class="panel arena-lot">${lotBanner(run.lots[run.index], revealed)}
         ${revealed ? decision(state, now) : auction(run, bidDraft, scanSelection, scanning)}</article>${sidebar(state)}</div>`;

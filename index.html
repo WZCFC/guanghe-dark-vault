@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f7f4e8">
+  <meta name="theme-color" content="#edf0ef">
   <meta name="description" content="光核玩家社区实践活动。搜集箱签线索，暗标竞价，再决定继续搜仓还是带货撤离。">
   <title>暗仓竞拍 · 光核实践活动</title>
   <link rel="icon" href="data:,">
@@ -15,9 +15,9 @@
       let buttons = [];
 
       function applyTheme(value) {
-        const theme = value === 'dark' ? 'dark' : 'light';
+        const theme = value === 'light' || value === 'dark' ? value : 'dark';
         root.dataset.theme = theme;
-        browserBar.content = theme === 'dark' ? '#101c18' : '#f7f4e8';
+        browserBar.content = theme === 'dark' ? '#101923' : '#edf0ef';
         for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.mode === theme));
       }
 
@@ -38,14 +38,14 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=28">
+  <link rel="stylesheet" href="styles.css?v=29">
   <script src="game.js?v=28" defer></script>
-  <script src="views.js?v=28" defer></script>
-  <script src="guide.js?v=28" defer></script>
+  <script src="views.js?v=29" defer></script>
+  <script src="guide.js?v=29" defer></script>
   <script src="sound.js?v=25" defer></script>
-  <script src="feedback-fx.js?v=25" defer></script>
+  <script src="feedback-fx.js?v=29" defer></script>
   <script src="survey.js?v=26" defer></script>
-  <script src="app.js?v=27" defer></script>
+  <script src="app.js?v=29" defer></script>
   <script src="welcome.js?v=27" defer></script>
   <link rel="stylesheet" href="pages.css?v=25">
 </head>
@@ -91,8 +91,9 @@
     <section id="home" tabindex="-1" aria-labelledby="hero-title">
       <div class="hero">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="signal" aria-hidden="true"></span>光核玩家社区</p>
+          <p class="eyebrow"><span class="signal" aria-hidden="true"></span>光核玩家社区 · 仓储拍卖</p>
           <h1 id="hero-title" data-help-topic="home">暗仓<span>竞拍</span></h1>
+          <p class="hero-lede">扫一眼箱内线索，押下你的暗标。带货撤离，还是再赌一箱？</p>
           <div class="hero-actions">
             <button type="button" class="button primary" data-action="choose-scenario">单人开拍</button>
             <a class="button subtle" href="https://guanghe-dark-vault.fc545123.chatgpt.site/#online">真人竞拍</a>
@@ -103,10 +104,10 @@
         </div>
         <figure class="hero-illustration">
           <picture>
-            <source media="(max-width: 680px)" srcset="assets/warehouse-mobile.webp?v=3">
-            <img src="assets/warehouse.webp?v=3" alt="带封签的货箱停在仓库检视区" width="860" height="573" fetchpriority="high">
+            <source media="(max-width: 680px)" srcset="assets/warehouse-mobile.webp?v=29">
+            <img src="assets/warehouse.webp?v=29" alt="一只黄铜包角、封着红蜡印的货箱停在仓库灯下" width="1260" height="420" loading="lazy">
           </picture>
-          <figcaption>竞拍拍品示意</figcaption>
+
         </figure>
       </div>
       <div id="scenario-section" class="scenario-section" aria-labelledby="scenario-heading">
@@ -292,10 +293,13 @@
       </section>
 
       <section id="community" class="section" hidden tabindex="-1" aria-labelledby="community-heading">
-        <div class="section-head">
-          <h1 id="community-heading" data-help-topic="community">光核交流站</h1>
+        <div class="section-head station-banner">
+          <div class="station-title"><p class="eyebrow"><span class="signal" aria-hidden="true"></span>暗仓竞拍 · 玩家频道</p>
+            <h1 id="community-heading" data-help-topic="community">光核交流站</h1>
+            <p>晒出你的暗标，听听别人会出多少。</p>
+          </div>
         </div>
-        <div id="battle-discussions" class="pages-services"><strong>查看公开战报和玩家回复</strong>
+        <div class="station-layout"><div id="battle-discussions" class="pages-services"><strong>查看公开战报和玩家回复</strong>
   <a class="button subtle small" href="https://guanghe-dark-vault.fc545123.chatgpt.site/#community">前往在线交流站</a></div>
         <div class="community-grid">
           <article class="panel topic-panel" aria-labelledby="topics-heading">
@@ -309,7 +313,7 @@
             <div class="panel-head"><h3 id="reports-heading">我的撤离战报</h3><span class="annot">最近对局</span></div>
             <div id="my-reports"></div>
           </article>
-        </div>
+        </div></div>
       </section>
       <section id="tutorial" class="section" hidden tabindex="-1" aria-labelledby="tutorial-heading">
         <div class="section-head"><h1 id="tutorial-heading">新手教程</h1><a class="text-button section-link" href="#rules" data-nav="rules">完整规则</a></div>
