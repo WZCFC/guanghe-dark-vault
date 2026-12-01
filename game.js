@@ -58,7 +58,7 @@
       grant(state) { state.scratchCards = (state.scratchCards ?? 0) + 1; },
     },
     {
-      id: 'slot-lock', name: '币牌锁定器', category: '老虎机道具',
+      id: 'slot-lock', name: '币牌锁定器', category: '配货机道具',
       description: '转动前可锁定首格币牌。该次只可能获得光核币。',
       price: 6, inventory: 'slotLocks', unit: '个',
       grant(state) { state.slotLocks = (state.slotLocks ?? 0) + 1; },
