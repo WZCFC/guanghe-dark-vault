@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="application-version" content="41">
+  <meta name="application-version" content="42">
   <meta name="theme-color" content="#edf0ef">
   <meta name="description" content="光核玩家社区实践活动。搜集箱签线索，暗标竞价，再决定继续搜仓还是带货撤离。">
   <title>暗仓竞拍 · 光核实践活动</title>
@@ -57,6 +57,7 @@
   <link rel="stylesheet" href="shop-counter.css?v=41">
   <script src="views.js?v=41" defer></script>
   <link rel="stylesheet" href="arena-desk.css?v=39">
+  <link rel="stylesheet" href="harbor-trim.css?v=42">
   <script src="guide.js?v=39" defer></script>
   <script src="sound.js?v=25" defer></script>
   <script src="feedback-fx.js?v=31" defer></script>
@@ -349,12 +350,14 @@
         </div></div>
       </section>
       <section id="tutorial" class="section" hidden tabindex="-1" aria-labelledby="tutorial-heading">
+        <span class="chart-bearing" aria-hidden="true"></span>
         <div class="section-head"><h1 id="tutorial-heading">新手教程</h1><a class="text-button section-link" href="#rules" data-nav="rules">完整规则</a></div>
         <div id="practice-game"></div>
         <div id="play-handbook" class="panel handbook"></div>
       </section>
 
       <section id="account" class="section" hidden tabindex="-1" aria-labelledby="account-heading">
+        <span class="chart-bearing" aria-hidden="true"></span>
         <div class="section-head"><h1 id="account-heading">账号存档</h1><span id="save-scope" class="collection-count">游客存档</span></div>
         <article class="panel account-panel"><p>GitHub 游客档保存在这个浏览器。登录账号可在完整站换设备继续。</p><a class="button primary" href="https://guanghe-dark-vault.fc545123.chatgpt.site/#account">前往在线账号</a>
           <div id="account-guest">
@@ -387,6 +390,7 @@
       </section>
 
       <section id="feedback" class="section" hidden tabindex="-1" aria-labelledby="feedback-heading">
+        <span class="chart-bearing" aria-hidden="true"></span>
         <div class="section-head"><h1 id="feedback-heading">体验问卷</h1></div>
         <article class="panel survey-panel">
           <div class="survey-copy">
@@ -400,6 +404,18 @@
       </section>
     <noscript><p class="panel-inset">启用浏览器 JavaScript 后即可开始竞拍。</p></noscript>
   </main>
+
+  <div class="harbor-tail" aria-hidden="true">
+    <div class="harbor-frame">
+      <div class="harbor-chart">
+        <span class="chart-bearing"></span>
+        <picture>
+          <source media="(max-width: 620px)" srcset="assets/harbor-engraving-small.webp" width="480" height="224">
+          <img src="assets/harbor-engraving.webp" width="1152" height="273" alt="" loading="lazy" decoding="async" draggable="false">
+        </picture>
+      </div>
+    </div>
+  </div>
 
   <dialog id="dialog" aria-labelledby="dialog-title" aria-modal="true">
     <header class="dialog-head"><h2 id="dialog-title"></h2><button type="button" class="icon-button" data-action="close-dialog" aria-label="关闭">×</button></header>

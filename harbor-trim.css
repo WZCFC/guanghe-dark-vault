@@ -1,0 +1,152 @@
+/* The page's spare height belongs to the chart. Long pages leave only a printed end mark. */
+:root {
+  --chart-ink:#345447;
+  --chart-rule:#7c755b;
+  --chart-edge:#a18859;
+}
+:root[data-theme=dark] {
+  --chart-ink:#b5b89c;
+  --chart-rule:#9d9875;
+  --chart-edge:#c5ac77;
+}
+body > main.shell {
+  position:relative;
+  flex:0 0 auto;
+  padding-bottom:0;
+}
+.harbor-tail {
+  position:relative;
+  flex:1 0 auto;
+  --chart-gap:clamp(8px,1vw,16px);
+  min-height:calc(clamp(38px,6vw,80px) - var(--chart-gap));
+  margin-top:var(--chart-gap);
+  margin-bottom:env(safe-area-inset-bottom,0px);
+  overflow:hidden;
+  pointer-events:none;
+  user-select:none;
+  color:var(--chart-ink);
+}
+.harbor-frame {
+  position:absolute; inset:0;
+  container:harbor / size;
+}
+.harbor-chart {
+  position:absolute;
+  inset:0;
+  width:min(var(--page),calc(100% - 2 * var(--edge)));
+  margin-inline:auto;
+  overflow:hidden;
+  background:
+    linear-gradient(90deg,transparent,color-mix(in srgb,var(--chart-rule) 55%,transparent) 9% 91%,transparent) center top/100% 1px no-repeat,
+    linear-gradient(90deg,transparent,color-mix(in srgb,var(--chart-edge) 40%,transparent) 22% 78%,transparent) center calc(100% - 3px)/100% 1px no-repeat;
+}
+.harbor-chart::before,.harbor-chart::after {
+  content:"";
+  position:absolute;
+  inset:7px 0 auto;
+  height:5px;
+  background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 8px);
+  opacity:.28;
+  mask-image:linear-gradient(90deg,black,transparent 16% 84%,black);
+}
+.harbor-chart::after { inset:auto 0 5px; height:3px; opacity:.18; }
+.harbor-chart picture {
+  display:block;
+  position:absolute;
+  inset:8px 4% 9px;
+}
+.harbor-chart img {
+  width:100%; height:100%;
+  object-fit:contain;
+  opacity:.73;
+}
+:root[data-theme=dark] .harbor-chart img {
+  filter:brightness(0) invert(83%) sepia(21%) saturate(560%) hue-rotate(354deg);
+  opacity:.68;
+}
+.chart-bearing {
+  display:none; position:absolute; aspect-ratio:1;
+  border:1px solid currentColor; border-radius:50%;
+  outline:1px dashed currentColor; outline-offset:4px;
+  background:radial-gradient(closest-side,transparent 79%,currentColor 80%,transparent 83%);
+  color:var(--chart-ink); pointer-events:none;
+}
+.chart-bearing::before,.chart-bearing::after {
+  content:""; position:absolute; inset:4%;
+  background:conic-gradient(from 0deg,currentColor 0 45deg,transparent 46deg 89deg,currentColor 90deg 135deg,transparent 136deg 179deg,currentColor 180deg 225deg,transparent 226deg 269deg,currentColor 270deg 315deg,transparent 316deg),
+    color-mix(in srgb,currentColor 50%,transparent);
+  clip-path:polygon(50% 0,56% 43%,100% 50%,57% 56%,50% 100%,44% 57%,0 50%,43% 44%);
+}
+.chart-bearing::after { inset:19%; transform:rotate(45deg); }
+@container harbor (max-height: 94px) {
+  .harbor-chart picture { inset:1px 8% 3px; }
+  .harbor-chart::after {
+    inset:49% 0 auto; height:3px; opacity:.35;
+    background:linear-gradient(0deg,currentColor 1px,transparent 1px);
+    mask-image:linear-gradient(90deg,transparent,black 15% 28%,transparent 40% 60%,black 72% 85%,transparent);
+  }
+}
+@container harbor (min-height: 145px) {
+  .harbor-chart {
+    background-image:
+      linear-gradient(90deg,transparent,color-mix(in srgb,var(--chart-edge) 55%,transparent) 8% 92%,transparent),
+      linear-gradient(90deg,transparent,color-mix(in srgb,var(--chart-rule) 45%,transparent) 14% 86%,transparent),
+      radial-gradient(ellipse at 18% 112%,transparent 49.4%,color-mix(in srgb,currentColor 12%,transparent) 49.6%,transparent 50%),
+      radial-gradient(ellipse at 18% 112%,transparent 56.5%,color-mix(in srgb,currentColor 9%,transparent) 56.7%,transparent 57%);
+    background-size:100% 1px,100% 1px,100% 100%,100% 100%;
+    background-position:center top,center calc(100% - 3px),center,center;
+    background-repeat:no-repeat;
+  }
+  .harbor-chart picture { inset:9% 6% 10%; }
+}
+@container harbor (min-height: 240px) {
+  .harbor-chart::before {
+    inset:1px 0 4px;
+    height:auto;
+    opacity:.12;
+    background:
+      repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 58px),
+      repeating-linear-gradient(0deg,currentColor 0 1px,transparent 1px 58px);
+    mask-image:linear-gradient(100deg,#000 0%,transparent 38% 57%,#000 100%);
+  }
+  .harbor-chart picture { inset:12% 5% 9%; }
+  .harbor-chart .chart-bearing {
+    display:block; width:clamp(26px,3.5vw,50px); top:8%; right:5%; opacity:.38;
+  }
+}
+
+/* The fixed-width forms leave a spare column on large desks. */
+@media(min-width:1200px) {
+  :is(#account,#feedback,#tutorial) > .chart-bearing {
+    display:block; width:clamp(88px,8vw,124px); top:55%; right:clamp(40px,5vw,84px);
+    transform:translateY(-50%) rotate(12deg); opacity:.27;
+  }
+  body:has(:is(#account,#feedback,#tutorial):not([hidden])) .harbor-chart .chart-bearing { display:none; }
+}
+
+/* Registration marks and tide graduations stay completely outside the content column. */
+@media(min-width:1360px) {
+  main.shell::before,main.shell::after {
+    content:"";
+    position:absolute; inset-block:30px 2px; width:18px;
+    inset-inline-end:calc(100% + clamp(20px,2.4vw,55px));
+    pointer-events:none;
+    color:var(--chart-rule);
+    opacity:.32;
+    background:
+      linear-gradient(currentColor,currentColor) right top / 1px 100% no-repeat,
+      repeating-linear-gradient(0deg,currentColor 0 1px,transparent 1px 64px) right top / 17px 100% no-repeat,
+      repeating-linear-gradient(0deg,currentColor 0 1px,transparent 1px 16px) right top / 6px 100% no-repeat;
+    mask-image:linear-gradient(transparent,currentColor 30px,currentColor calc(100% - 30px),transparent);
+  }
+  main.shell::after { inset-inline-end:auto; inset-inline-start:calc(100% + clamp(20px,2.4vw,55px)); transform:scaleX(-1); }
+}
+@media(max-width:620px) {
+  .harbor-tail { --chart-gap:6px; }
+  .harbor-chart picture { inset-inline:7%; }
+  .harbor-chart .chart-bearing { right:4%; }
+}
+@media print {
+  :is(#account,#feedback,#tutorial) > .chart-bearing,.harbor-tail,main.shell::before,main.shell::after { display:none; }
+}
+
