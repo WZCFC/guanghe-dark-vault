@@ -125,19 +125,12 @@
 
   function shop(state) {
     return `<ul class="shop-grid">${game.SHOP_ITEMS.map(item => {
-      const onSale = game.isRedeemable(item);
-      const affordable = onSale && state.wallet >= item.price;
-      const control = onSale
-        ? `<div class="shop-price"><strong class="mono">${item.price}</strong> 光核币</div>
-          <button class="button primary small" type="button" data-action="exchange" data-id="${safe(item.id)}" ${affordable ? '' : 'disabled'}
-            aria-label="消耗 ${item.price} 光核币兑换 1 ${item.unit}${safe(item.name)}">${affordable ? '兑换' : '光核币不足'}</button>`
-        : item.externalUrl?.startsWith('https://')
-          ? `<a class="button subtle small" href="${safe(item.externalUrl)}" target="_blank" rel="noopener noreferrer"
-              aria-label="${safe(item.externalLabel)}，在新标签页打开光核官网">${safe(item.externalLabel)} <span aria-hidden="true">↗</span></a>`
-          : '<span class="pending shop-pending">待开放兑换</span>';
+      const affordable = state.wallet >= item.price;
       return `<li class="panel shop-card"><span class="shop-category">${safe(item.category)}</span><h3>${safe(item.name)}</h3>
-        <p>${safe(item.description)}</p>${item.inventory ? `<span class="shop-stock">已持有 <strong class="mono">${amount(state[item.inventory] ?? 0)}</strong> ${item.unit}</span>` : ''}
-        <div class="shop-card-foot">${control}</div></li>`;
+        <p>${safe(item.description)}</p><span class="shop-stock">已持有 <strong class="mono">${amount(state[item.inventory] ?? 0)}</strong> ${item.unit}</span>
+        <div class="shop-card-foot"><div class="shop-price"><strong class="mono">${item.price}</strong> 光核币</div>
+          <button class="button primary small" type="button" data-action="exchange" data-id="${safe(item.id)}" ${affordable ? '' : 'disabled'}
+            aria-label="消耗 ${item.price} 光核币兑换 1 ${item.unit}${safe(item.name)}">${affordable ? '兑换' : '光核币不足'}</button></div></li>`;
     }).join('')}</ul>`;
   }
 
@@ -147,8 +140,6 @@
     return `<article class="panel scratch-ticket" aria-labelledby="scratch-heading">
       <div class="scratch-copy"><h2 id="scratch-heading">刮卡台</h2>
         <p>持有 <strong class="mono">${amount(count)}</strong> 张补给刮刮卡</p>
-        <details><summary>查看开奖概率</summary><ul>${game.SCRATCH_REWARDS.map(({ coins, weight }) =>
-          `<li>${coins} 币 <strong class="mono">${weight}%</strong></li>`).join('')}</ul></details>
       </div>
       <div class="scratch-controls">
         <p class="scratch-window">${last != null ? `上张刮出 <strong class="mono">+${last}</strong> 光核币` : '银膜未揭开'}</p>

@@ -58,13 +58,6 @@
       price: 6, inventory: 'slotLocks', unit: '个',
       grant(state) { state.slotLocks = (state.slotLocks ?? 0) + 1; },
     },
-    {
-      id: 'game-resources', name: '游戏内资源', category: '光子联动',
-      description: '预留给指定游戏的可兑换资源。可先测试前往光核官网。',
-      externalUrl: 'https://guanghe.qq.com/', externalLabel: '测试跳转',
-    },
-    { id: 'limited-props', name: '限时道具', category: '光子联动', description: '预留给赛季或活动期间开放的游戏道具。' },
-    { id: 'player-perks', name: '玩家权益', category: '光子联动', description: '预留给活动联动的玩家权益。' },
   ];
   const MILESTONES = Object.freeze([
     { level: 1, coins: 60, permits: 1 },
