@@ -238,15 +238,19 @@
     $('#eligible-label').textContent = `${state.milestoneRuns} 场计入里程碑 · ${state.eligibleRuns} 场有效对局`;
     $('#task-list').innerHTML = view.tasks(state, now);
     $('#milestone-list').innerHTML = view.milestones(state);
-    $('#shop-balance').textContent = `余额 ${view.amount(state.wallet)} 光核币`;
-    $('#shop-items').innerHTML = view.shop(state);
-    $('#shop-scratch').innerHTML = view.scratch(state);
+    if (screen === 'shop') renderShop();
     $('#topics').innerHTML = view.topicList(state);
     $('#my-reports').innerHTML = view.reports(state);
     refreshActivityDialog(now);
     if (screen === 'slots' && !spinning) $('#slots-machine').innerHTML = view.slots(state, false, slotOrder, practiceResult);
     refreshAfk(now);
     if (recover && !focused.isConnected) restoreFocus(focused);
+  }
+
+  function renderShop() {
+    $('#shop-wallet-count').textContent = view.amount(state.wallet);
+    $('#shop-items').innerHTML = view.shop(state);
+    $('#shop-scratch').innerHTML = view.scratch(state);
   }
 
   function refreshAfk(now) {
@@ -460,6 +464,7 @@
     if (push && location.hash !== `#${target}`) window.history.pushState(null, '', `#${target}`);
     refreshAfk(gameNow());
     if (target === 'collection' && changed) renderCollection();
+    if (target === 'shop' && changed) renderShop();
     if (target === 'slots' && changed && !spinning) $('#slots-machine').innerHTML = view.slots(state, false, slotOrder, practiceResult);
     if (target === 'arena') {
       if (changed) renderArena(true);
@@ -927,7 +932,11 @@
     }
     if (!result) return;
     if (result.message) return announce(result.message, 'error');
-    if (result.effect === 'scratch-revealed') {
+    if (screen === 'shop' && result.effect === 'exchanged' && result.item) {
+      const product = $('#shop-items [data-product="' + CSS.escape(result.item.id) + '"]');
+      fx.confirm(product, 'delivered');
+    }
+    if (screen === 'shop' && result.effect === 'scratch-revealed') {
       const card = $('#shop-scratch .scratch-window');
       card.classList.add('scratch-revealed');
       fx.confirm(card, 'win', true);
