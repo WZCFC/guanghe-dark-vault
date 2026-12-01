@@ -1,0 +1,127 @@
+/* Harbor dispatch desk. The scene is requested only while its route is visible. */
+body:has(#afk:not([hidden])) {
+  background-color:#e6e4d9;
+  background-image:repeating-linear-gradient(0deg,transparent 0 23px,#37535408 23px 24px),linear-gradient(125deg,#f1ecdd,#d9e2dc);
+}
+:root[data-theme=dark] body:has(#afk:not([hidden])) {
+  background-color:#101d25;
+  background-image:repeating-linear-gradient(0deg,transparent 0 23px,#a0c6c509 23px 24px),linear-gradient(125deg,#162932,#0e1b22);
+}
+body:has(#afk:not([hidden])) .topbar { background:#102c38; border-bottom-color:#547079; }
+#afk {
+  --deep:#12313e; --pale:#e8e7d8; --ink:#193a43; --muted-ink:#475d5e; --rule:#a2aca1;
+  --log-paper:#f4efdf; --ticket:#ffe2a8; --ticket-ink:#473121; --ticket-rule:#b58b55;
+  --serif:"STKaiti","KaiTi","Noto Serif SC","Songti SC",serif;
+  max-width:1110px; margin:clamp(12px,2.4vw,28px) auto 0;
+}
+:root[data-theme=dark] #afk {
+  --pale:#223e48; --ink:#f0edde; --muted-ink:#bfd0cc; --rule:#547078; --log-paper:#233641;
+  --ticket:#dec79c; --ticket-ink:#30291e; --ticket-rule:#98815d;
+}
+#afk .dock-harbor {
+  display:flex; align-items:flex-start; justify-content:flex-end; flex-direction:column; gap:8px; position:relative;
+  margin:0; padding:clamp(17px,3vw,36px); min-height:clamp(190px,22vw,270px); color:#fff1d1;
+  border:1px solid #264653; border-radius:10px 10px 0 0; border-bottom:4px solid #d3924e; background-color:#16333f;
+  box-shadow:inset 0 0 0 4px #f5e2bd18;
+}
+#afk:not([hidden]) .dock-harbor {
+  background-image:linear-gradient(90deg,#0c2936ee 0%,#112f3ca3 26%,#16344122 55%,transparent 73%),url("assets/supply-harbor.webp");
+  background-size:cover; background-position:center,center 56%;
+}
+#afk .dock-harbor::before { content:none; }
+#afk .dock-harbor .help-heading { margin:0; }
+#afk .dock-harbor h1 { color:#fff1d1; margin:0; font:900 clamp(39px,5.7vw,78px)/1.04 var(--serif); letter-spacing:.075em; text-shadow:1px 3px 0 #102c36; }
+.dock-back { display:inline-flex; align-items:center; gap:6px; min-height:38px; width:fit-content; color:#fff2d6; font-weight:700; font-size:14px; }
+.dock-back:before { content:""; width:7px; height:7px; border:solid currentColor; border-width:0 0 2px 2px; transform:rotate(45deg); }
+.dock-back:hover { color:#ffcd85; }
+#afk .dock-harbor .help-button { inset:12px 12px auto auto; background:#112f39f2; color:#fff0cd; border:1px solid #dbc79b; width:39px; height:39px; }
+#afk .dock-signal { display:flex; align-items:center; gap:8px; width:fit-content; font-size:14px; font-weight:700; color:#f9eed8; margin:5px 0 0; padding:4px 12px 4px 8px; background:#142d36e6; border:1px solid #9ba8a0; border-radius:20px; }
+.dock-signal i { width:10px; height:10px; border-radius:50%; background:#c4d8d7; box-shadow:0 0 0 2px #25434b; }
+#afk[data-state=ready] .dock-signal i { background:#9ee3ae; }
+#afk[data-state=full] .dock-signal i { background:#ffca68; }
+#afk[data-state=capped] .dock-signal i { background:#ff9b78; }
+#afk .first-guide { background:var(--log-paper); color:var(--ink); margin:0; border:1px solid var(--rule); border-left:4px solid #b8783f; border-radius:0; }
+#afk .first-guide strong { color:var(--ink); }
+#afk-storage-note { margin:0; padding:8px 14px; color:var(--ink); background:var(--log-paper); }
+.dock-desk { display:grid; grid-template-columns:minmax(0,.94fr) minmax(0,1.15fr); border:1px solid #3b5358; border-top:0; border-radius:0 0 8px 8px; overflow:hidden; }
+.dock-dispatch,.dock-stock { min-width:0; padding:clamp(16px,2.4vw,29px); }
+.dock-dispatch { color:#f5edda; background:linear-gradient(125deg,#173e4b,#122e3b); }
+.dock-dispatch h2,.dock-stock h2 { margin:0; font-size:17px; letter-spacing:.045em; }
+.dock-dispatch h2 { color:#e2ede6; }
+.dock-amount { display:flex; align-items:baseline; gap:9px; margin:6px 0 12px; color:#f5d095; }
+.dock-amount strong { font:750 clamp(46px,5.4vw,70px)/1 ui-monospace,monospace; letter-spacing:-.055em; color:#ffe4ae; }
+.dock-amount span { font-size:15px; }
+#afk-extra { margin:0 0 10px; color:#c8f0d6; font-size:14px; }
+.dock-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px 19px; }
+.dock-actions a,.dock-card-foot a { text-decoration:underline; text-underline-offset:4px; font-size:14px; font-weight:700; min-height:40px; display:inline-flex; align-items:center; }
+.dock-actions a { color:#f4e8ce; }
+.dock-claim { min-width:146px; min-height:44px; border:1px solid #ffe5aa; border-radius:4px; box-shadow:0 3px #7c4d23; background:linear-gradient(#ffd995,#eda74f); color:#342616; font:800 16px/1.1 inherit; font-family:inherit; font-size:16px; font-weight:800; cursor:pointer; }
+.dock-claim:enabled:hover { background:#ffda96; }
+.dock-claim:enabled:active { transform:translateY(2px); box-shadow:0 1px #7c4d23; }
+.dock-claim:disabled { color:#d0dfd9; background:#314952; border-color:#647b7f; box-shadow:none; cursor:default; }
+#afk-delivery { margin:0; color:#d0f3d0; font-size:14px; font-weight:700; }
+#afk-delivery:not(:empty) { width:fit-content; margin-top:13px; padding:4px 9px; border:1px dashed #94be9b; border-radius:3px; }
+.dock-stock { background:var(--pale); color:var(--ink); border-left:4px double var(--rule); }
+.dock-stock-title,.dock-record-head,.dock-ledger div,.dock-card-foot,.dock-ticket-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.dock-stock-title span { font:700 16px/1.4 ui-monospace,monospace; text-align:right; }
+.dock-gauge { position:relative; margin:12px 0 8px; padding:3px; border:1px solid #68837d; background:#233e47; border-radius:3px; }
+.dock-gauge:after { position:absolute; inset:3px; content:""; pointer-events:none; background:repeating-linear-gradient(90deg,transparent 0 calc(8.3333% - 2px),#223b43 calc(8.3333% - 2px) 8.3333%); }
+#afk progress { appearance:none; display:block; width:100%; height:7px; border:0; background:#a0afa666; border-radius:3px; overflow:hidden; color:#3f8679; }
+#afk progress::-webkit-progress-bar { background:transparent; }
+#afk progress::-webkit-progress-value { background:#3f8679; }
+#afk progress::-moz-progress-bar { background:#3f8679; }
+#afk #afk-meter { height:13px; background:#425862; }
+#afk #afk-meter::-webkit-progress-value { background:#f1b964; }
+#afk #afk-meter::-moz-progress-bar { background:#f1b964; }
+#afk-status { color:var(--ink); font-variant-numeric:tabular-nums; font-size:15px; margin:0; }
+.dock-spec { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin:14px 0 0; border-top:1px solid var(--rule); padding-top:10px; gap:8px; }
+.dock-spec dt,.dock-caption { color:var(--muted-ink); font-size:13px; }
+.dock-spec dd { margin:3px 0 0; font-size:14px; font-weight:700; }
+.dock-records { display:grid; grid-template-columns:minmax(0,1.32fr) minmax(0,1fr); gap:14px; margin-top:15px; align-items:start; }
+.dock-logbook,.dock-ticket { min-width:0; padding:clamp(15px,2vw,23px); }
+.dock-logbook { color:var(--ink); background:var(--log-paper); border:1px solid var(--rule); border-left:6px solid #4f7778; border-radius:2px 6px 6px 2px; }
+.dock-record-head { justify-content:flex-start; margin-bottom:10px; }
+.dock-rank-badge { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:1px; width:42px; height:46px; flex-shrink:0; background:#214752; clip-path:polygon(0 0,100% 0,100% 75%,50% 100%,0 75%); }
+.dock-rank-badge i { display:block; width:22px; height:6px; background:#678087; clip-path:polygon(0 0,50% 40%,100% 0,100% 55%,50% 100%,0 55%); }
+.dock-rank-badge i:first-child,#afk[data-rank="2"] .dock-rank-badge i:nth-child(2),#afk[data-rank="3"] .dock-rank-badge i { background:#f3c783; }
+.dock-records h2 { margin:0; font:800 clamp(20px,2.25vw,28px)/1.15 var(--serif); }
+#afk-level { margin-left:auto; color:var(--ink); padding:3px 7px; border:1px solid var(--rule); font:700 14px/1.25 ui-monospace,monospace; }
+#afk-level-label,#afk-bonus-today { margin:7px 0; color:var(--muted-ink); font-size:14px; }
+.dock-ledger { margin:12px 0 0; }
+.dock-ledger div { border-top:1px solid var(--rule); padding:5px 0; font-size:14px; }
+.dock-ledger dt { color:var(--muted-ink); }
+.dock-ledger dd { margin:0; font-weight:750; }
+.dock-ticket { color:var(--ticket-ink); background:var(--ticket); border:1px solid var(--ticket-rule); border-top:4px solid #b37842; border-radius:5px; }
+.dock-ticket-top { margin-bottom:13px; }
+.dock-ticket h2 { color:var(--ticket-ink); }
+.dock-ticket p { margin:7px 0 0; color:var(--ticket-ink); font-size:14px; }
+.dock-ticket-emblem { width:47px; height:47px; flex-shrink:0; display:grid; place-items:center; border:4px double #996336; border-radius:50%; transform:rotate(-10deg); }
+.dock-ticket-emblem:after { content:""; width:24px; height:16px; background:repeating-linear-gradient(90deg,#9d683a 0 2px,transparent 2px 4px); border-block:2px solid #9d683a; }
+#afk #afk-card-meter { background:#9877444d; }
+#afk #afk-card-meter::-webkit-progress-value { background:#946135; }
+#afk #afk-card-meter::-moz-progress-bar { background:#946135; }
+.dock-perforation { border-top:2px dashed var(--ticket-rule); margin:17px 0 11px; }
+.dock-card-foot { min-height:34px; font-size:14px; }
+.dock-card-foot b { font:800 19px/1 ui-monospace,monospace; }
+.dock-card-foot a { color:var(--ticket-ink); }
+#afk [hidden] { display:none; }
+#afk :focus-visible { outline:3px solid #dd8b35; outline-offset:2px; }
+@media(max-width:680px) {
+  #afk .dock-harbor { min-height:clamp(160px,40vw,214px); padding:16px; gap:3px; }
+  #afk:not([hidden]) .dock-harbor { background-image:linear-gradient(90deg,#102f3bd9,#12303c55 48%,transparent 81%),url("assets/supply-harbor-small.webp"); background-position:center,center 53%; }
+  .dock-desk,.dock-records { grid-template-columns:minmax(0,1fr); }
+  .dock-stock { border-left:0; border-top:1px solid var(--rule); }
+  .dock-dispatch { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:9px; align-items:center; }
+  .dock-dispatch h2,.dock-amount { grid-column:1; }
+  #afk-extra { grid-column:1 / -1; grid-row:4; margin:8px 0 0; }
+  .dock-actions { grid-column:2; grid-row:1 / span 3; flex-direction:column; gap:2px; }
+  .dock-actions a { min-height:32px; }
+  .dock-claim { min-width:114px; }
+  #afk-delivery { grid-column:1/-1; }
+  .dock-records { gap:10px; margin-top:10px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  #afk-delivery.vault-confirmed { animation:dock-stamp 240ms ease-out; }
+  @keyframes dock-stamp { from { opacity:.3; transform:translateY(-4px) rotate(-2deg); } to { opacity:1; transform:none; } }
+}
+
