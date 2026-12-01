@@ -139,11 +139,20 @@
     return `<nav class="hub-nav" aria-label="活动中心栏目">${tabs}</nav><div id="hub-content" data-tab="${tab}">${content}</div>`;
   }
 
+  const shopArt = {
+    'escort-permit': '红绳系着压印船锚盾徽的通行签',
+    'scratch-card': '轮船票面右侧覆有银色刮层',
+    'slot-lock': '黄铜旋钮驱动的锁爪扣住一枚币牌',
+  };
+
   function shop(state) {
     return `<ul class="shop-grid">${game.SHOP_ITEMS.map(item => {
       const affordable = state.wallet >= item.price;
-      return `<li class="panel shop-card"><span class="shop-category">${safe(item.category)}</span><h3>${safe(item.name)}</h3>
-        <p>${safe(item.description)}</p><span class="shop-stock">已持有 <strong class="mono">${amount(state[item.inventory] ?? 0)}</strong> ${item.unit}</span>
+      return `<li class="panel shop-card" data-product="${safe(item.id)}">
+        <div class="shop-display">${shopArt[item.id] ? `<picture><source media="(max-width: 520px)" srcset="assets/shop/${safe(item.id)}-small.webp" width="352" height="384"><img src="assets/shop/${safe(item.id)}.webp" width="576" height="384" decoding="async" alt="${safe(shopArt[item.id])}"></picture>` : ''}
+          <span class="shop-stamp" aria-hidden="true">已入库</span></div>
+        <div class="shop-label"><span class="shop-category">${safe(item.category)}</span><h3>${safe(item.name)}</h3>
+          <p>${safe(item.description)}</p><span class="shop-stock">已持有 <strong class="mono">${amount(state[item.inventory] ?? 0)}</strong> ${item.unit}</span></div>
         <div class="shop-card-foot"><div class="shop-price"><strong class="mono">${item.price}</strong> 光核币</div>
           <button class="button primary small" type="button" data-action="exchange" data-id="${safe(item.id)}" ${affordable ? '' : 'disabled'}
             aria-label="消耗 ${item.price} 光核币兑换 1 ${item.unit}${safe(item.name)}">${affordable ? '兑换' : '光核币不足'}</button></div></li>`;
@@ -158,7 +167,7 @@
         <p>持有 <strong class="mono">${amount(count)}</strong> 张补给刮刮卡</p>
       </div>
       <div class="scratch-controls">
-        <p class="scratch-window">${last != null ? `上张刮出 <strong class="mono">+${last}</strong> 光核币` : '银膜未揭开'}</p>
+        <p class="scratch-window" data-revealed="${last != null}">${last != null ? `上张刮出 <strong class="mono">+${last}</strong> 光核币` : '银膜未揭开'}</p>
         <button type="button" class="button primary small" data-action="scratch-card" ${count ? '' : 'disabled'}>刮开一张</button>
       </div>
     </article>`;

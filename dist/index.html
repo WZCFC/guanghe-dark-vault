@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="application-version" content="40">
+  <meta name="application-version" content="41">
   <meta name="theme-color" content="#edf0ef">
   <meta name="description" content="光核玩家社区实践活动。搜集箱签线索，暗标竞价，再决定继续搜仓还是带货撤离。">
   <title>暗仓竞拍 · 光核实践活动</title>
@@ -54,14 +54,15 @@
   <link rel="stylesheet" href="collection-gallery.css?v=36">
   <link rel="stylesheet" href="port-hud.css?v=38">
   <script src="game.js?v=33" defer></script>
-  <script src="views.js?v=39" defer></script>
+  <link rel="stylesheet" href="shop-counter.css?v=41">
+  <script src="views.js?v=41" defer></script>
   <link rel="stylesheet" href="arena-desk.css?v=39">
   <script src="guide.js?v=39" defer></script>
   <script src="sound.js?v=25" defer></script>
   <script src="feedback-fx.js?v=31" defer></script>
   <script src="survey.js?v=26" defer></script>
   <script src="arena-coach.js?v=39" defer></script>
-  <script src="app.js?v=40" defer></script>
+  <script src="app.js?v=41" defer></script>
   <script src="welcome.js?v=33" defer></script>
   <script src="community.js?v=31" defer></script>
   <script src="online.js?v=29" defer></script>
@@ -307,10 +308,11 @@
       </section>
 
       <section id="shop" class="section" hidden tabindex="-1" aria-labelledby="shop-heading">
-        <div class="section-head">
+        <header class="section-head shop-counter">
           <h1 id="shop-heading" data-help-topic="shop">光核币商店</h1>
-          <span class="collection-count" id="shop-balance" aria-live="polite"></span>
-        </div>
+          <div id="shop-balance" class="counter-wallet" aria-live="polite" aria-atomic="true"><span>钱包余额</span>
+            <strong id="shop-wallet-count" class="mono">0</strong><small>光核币</small></div>
+        </header>
         <div id="shop-scratch"></div>
         <div id="shop-items"></div>
       </section>
