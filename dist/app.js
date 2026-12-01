@@ -722,6 +722,7 @@
   async function spinSlots(button, practice) {
     if (spinning || busy) return;
     spinning = true;
+    $('#rail-announcement').textContent = '';
     const wasFocused = document.activeElement === button;
     const action = { type: 'spin-slots', order: slotOrder, lockCoin: Boolean($('#slot-lock-coin')?.checked) };
     $('#slots-machine').querySelectorAll('button, input').forEach(control => { control.disabled = true; });
@@ -766,7 +767,7 @@
     fx.confirm($('#slots .rail-ticket'), payout.collectible ? 'collect' : won ? 'win' : 'miss', !practice && Boolean(payout.collectible || won));
     window.DarkVaultSound.cue(payout.collectible ? 'collect' : won ? 'win' : 'loss');
     if (!practice) fx.walletDelta(net);
-    announce(`${practice ? '免费试机，' : ''}${view.slotResult(payout)}。${practice ? '模拟净额' : '钱包净变动'} ${view.signed(net)} 币。`);
+    $('#rail-announcement').textContent = `${practice ? '免费试机，' : ''}${view.slotResult(payout)}。${practice ? '模拟净额' : '钱包净变动'} ${view.signed(net)} 币。`;
   }
 
   async function handleButton(button) {

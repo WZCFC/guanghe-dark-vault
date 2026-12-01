@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="application-version" content="32">
+  <meta name="application-version" content="33">
   <meta name="theme-color" content="#edf0ef">
   <meta name="description" content="光核玩家社区实践活动。搜集箱签线索，暗标竞价，再决定继续搜仓还是带货撤离。">
   <title>暗仓竞拍 · 光核实践活动</title>
@@ -49,15 +49,15 @@
     })();
   </script>
   <link rel="stylesheet" href="styles.css?v=31">
-  <link rel="stylesheet" href="rail-slots.css?v=32">
-  <script src="game.js?v=32" defer></script>
-  <script src="views.js?v=32" defer></script>
-  <script src="guide.js?v=32" defer></script>
+  <link rel="stylesheet" href="rail-slots.css?v=33">
+  <script src="game.js?v=33" defer></script>
+  <script src="views.js?v=33" defer></script>
+  <script src="guide.js?v=33" defer></script>
   <script src="sound.js?v=25" defer></script>
   <script src="feedback-fx.js?v=31" defer></script>
   <script src="survey.js?v=26" defer></script>
-  <script src="app.js?v=32" defer></script>
-  <script src="welcome.js?v=27" defer></script>
+  <script src="app.js?v=33" defer></script>
+  <script src="welcome.js?v=33" defer></script>
   <script src="community.js?v=31" defer></script>
   <script src="online.js?v=29" defer></script>
 </head>
@@ -74,7 +74,7 @@
         <a href="#arena" data-nav="arena">竞拍台</a>
         <a href="#collection" data-nav="collection">收藏室</a>
         <a href="#supply" data-nav="supply" id="supply-nav"><span class="supply-nav-label">补给<span class="supply-dot" id="supply-dot" hidden aria-hidden="true"></span></span></a>
-        <a href="#slots" data-nav="slots" class="slots-link"><span>老虎机</span></a>
+        <a href="#slots" data-nav="slots" class="slots-link" title="金轨配货机 · 三轮老虎机"><span>金轨配货机</span></a>
         <a href="#shop" data-nav="shop">商店</a>
         <a href="#community" data-nav="community">交流站</a>
         <a href="#account" data-nav="account" id="account-link">登录</a>
@@ -220,7 +220,7 @@
           </a>
           <a class="panel slots-entry" href="#slots" data-nav="slots">
             <span class="slots-entry-reels" aria-hidden="true"><span data-symbol="coin"><i class="slot-icon"></i></span><span data-symbol="rare"><i class="slot-icon"></i></span><span data-symbol="permit"><i class="slot-icon"></i></span></span>
-            <span class="slots-entry-copy"><strong>金轨配货机 · 仓库老虎机</strong><span id="slot-entry-cost"></span><span class="afk-entry-detail">光核币、稀有藏品和护运签</span></span>
+            <span class="slots-entry-copy"><strong>金轨配货机</strong><span id="slot-entry-cost"></span><span class="afk-entry-detail">光核币、稀有藏品和护运签</span></span>
           </a>
         </div>
         <div class="supply-layout">
@@ -278,12 +278,15 @@
       </section>
 
       <section id="slots" class="section" hidden tabindex="-1" aria-labelledby="slots-heading">
-        <div class="section-head">
-          <h1 id="slots-heading" data-help-topic="slots">仓库老虎机</h1>
-          <div class="play-section-actions"><a class="text-button section-link" href="#supply" data-nav="supply">返回补给</a>
-            <button data-sound-toggle class="button subtle small" type="button" aria-pressed="false" hidden>开启声音</button></div>
-        </div>
+        <header class="section-head rail-station">
+          <h1 id="slots-heading" data-help-topic="slots">金轨配货机</h1>
+          <div class="rail-station-tools">
+            <a class="rail-station-key" href="#supply" data-nav="supply">返回补给</a>
+            <button class="rail-station-key" data-sound-toggle type="button" aria-pressed="false" hidden>开启声音</button>
+          </div>
+        </header>
         <div id="slots-machine"></div>
+        <div id="rail-announcement" role="status" aria-live="polite" aria-atomic="true"></div>
       </section>
 
       <section id="shop" class="section" hidden tabindex="-1" aria-labelledby="shop-heading">
