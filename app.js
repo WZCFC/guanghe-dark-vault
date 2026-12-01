@@ -77,6 +77,13 @@
 
   function setAccountPending(pending) {
     accountPending = pending;
+    const waiting = pending || (!accountName && sessionExpected);
+    const status = $('#arena-sync');
+    status.hidden = !waiting;
+    status.textContent = waiting ? (pending ? '正在读取存档…' : '账号存档暂时无法读取，请刷新重试。') : '';
+    $('#arena-lobby').inert = waiting;
+    gameArea.inert = waiting;
+    if (screen === 'arena') renderCoach();
     document.querySelectorAll('#account-form button, #account-logout, [data-account-mode]').forEach(button => { button.disabled = pending; });
   }
 
@@ -382,11 +389,12 @@
   }
 
   function renderCoach() {
-    window.DarkVaultArenaCoach.render(state, accountName);
+    if (accountPending || (!accountName && sessionExpected)) window.DarkVaultArenaCoach.hide();
+    else window.DarkVaultArenaCoach.render(state, accountName);
   }
 
   document.addEventListener('vault-arena-guide', () => {
-    if (screen === 'arena') {
+    if (screen === 'arena' && !accountPending && (accountName || !sessionExpected)) {
       window.DarkVaultArenaCoach.replay(state, accountName);
       renderCoach();
     }
