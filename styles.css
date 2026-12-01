@@ -506,9 +506,6 @@ main.shell { padding-bottom: max(36px, env(safe-area-inset-bottom)); }
   margin-bottom: 12px; padding: clamp(14px, 3vw, 24px);
   border-left: 3px solid var(--amber-light);
 }
-.scratch-copy details { margin-top: 8px; font-size: 13px; }
-.scratch-copy summary { color: var(--blue); cursor: pointer; }
-.scratch-copy ul { display: flex; flex-wrap: wrap; gap: 4px 12px; list-style: none; padding: 6px 0 0; color: var(--muted); }
 .scratch-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .scratch-window {
   position: relative; overflow: hidden; flex: 1 1 125px; text-align: center; padding: 8px; min-height: 38px;
@@ -531,7 +528,6 @@ main.shell { padding-bottom: max(36px, env(safe-area-inset-bottom)); }
 .shop-stock { margin-bottom: 9px; }
 .shop-price { color: var(--amber-light); font-size: 12px; white-space: nowrap; }
 .shop-price strong { font-size: 17px; }
-.shop-pending { font-size: 12px; text-align: left; }
 .topic-list { padding: 0 19px; }
 .topic-button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--line); color: var(--text); padding: 15px 0; text-align: start; font-weight: 650; font-size: 14px; }
 .topic-button:last-child { border-bottom: 0; }
