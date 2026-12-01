@@ -3,12 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="application-version" content="30">
   <meta name="theme-color" content="#edf0ef">
   <meta name="description" content="光核玩家社区实践活动。搜集箱签线索，暗标竞价，再决定继续搜仓还是带货撤离。">
   <title>暗仓竞拍 · 光核实践活动</title>
   <link rel="icon" href="data:,">
   <script>
     (() => {
+      if (!location.hash || location.hash === '#home') {
+        const cover = document.createElement('link');
+        cover.rel = 'preload';
+        cover.as = 'image';
+        cover.fetchPriority = 'high';
+        cover.href = matchMedia('(max-width: 680px)').matches
+          ? 'assets/warehouse-mobile.webp?v=29' : 'assets/warehouse.webp?v=29';
+        document.head.append(cover);
+      }
       const key = 'guanghe-dark-vault-theme';
       const root = document.documentElement;
       const browserBar = document.querySelector('meta[name="theme-color"]');
@@ -45,7 +55,7 @@
   <script src="sound.js?v=25" defer></script>
   <script src="feedback-fx.js?v=29" defer></script>
   <script src="survey.js?v=26" defer></script>
-  <script src="app.js?v=29" defer></script>
+  <script src="app.js?v=30" defer></script>
   <script src="welcome.js?v=27" defer></script>
   <link rel="stylesheet" href="pages.css?v=25">
 </head>
@@ -103,10 +113,10 @@
           </div>
         </div>
         <figure class="hero-illustration">
-          <picture>
+          <template id="warehouse-cover"><picture>
             <source media="(max-width: 680px)" srcset="assets/warehouse-mobile.webp?v=29">
-            <img src="assets/warehouse.webp?v=29" alt="一只黄铜包角、封着红蜡印的货箱停在仓库灯下" width="1260" height="420" loading="lazy">
-          </picture>
+            <img src="assets/warehouse.webp?v=29" alt="一只黄铜包角、封着红蜡印的货箱停在仓库灯下" width="1260" height="420" fetchpriority="high">
+          </picture></template>
 
         </figure>
       </div>
