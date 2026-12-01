@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="application-version" content="37">
+  <meta name="application-version" content="38">
   <meta name="theme-color" content="#edf0ef">
   <meta name="description" content="光核玩家社区实践活动。搜集箱签线索，暗标竞价，再决定继续搜仓还是带货撤离。">
   <title>暗仓竞拍 · 光核实践活动</title>
@@ -16,7 +16,7 @@
         cover.as = 'image';
         cover.fetchPriority = 'high';
         cover.href = matchMedia('(max-width: 680px)').matches
-          ? 'assets/auction-hall-small.webp' : 'assets/auction-hall.webp';
+          ? 'assets/port-night-small.webp' : 'assets/port-night.webp';
         document.head.append(cover);
       }
       const key = 'guanghe-dark-vault-theme';
@@ -52,13 +52,14 @@
   <link rel="stylesheet" href="rail-slots.css?v=34">
   <link rel="stylesheet" href="supply-dock.css?v=35">
   <link rel="stylesheet" href="collection-gallery.css?v=36">
+  <link rel="stylesheet" href="port-hud.css?v=38">
   <script src="game.js?v=33" defer></script>
-  <script src="views.js?v=36" defer></script>
+  <script src="views.js?v=38" defer></script>
   <script src="guide.js?v=36" defer></script>
   <script src="sound.js?v=25" defer></script>
   <script src="feedback-fx.js?v=31" defer></script>
   <script src="survey.js?v=26" defer></script>
-  <script src="app.js?v=36" defer></script>
+  <script src="app.js?v=38" defer></script>
   <script src="welcome.js?v=33" defer></script>
   <script src="community.js?v=31" defer></script>
   <script src="online.js?v=29" defer></script>
@@ -110,8 +111,8 @@
         </div>
         <figure class="hero-illustration">
           <template id="warehouse-cover"><picture>
-            <source media="(max-width: 680px)" srcset="assets/auction-hall-small.webp">
-            <img src="assets/auction-hall.webp" alt="晨光照进港口拍卖大厅，吊机将一只挂着红色封签的货箱缓缓放向圆形竞拍台" width="1320" height="440" fetchpriority="high">
+            <source media="(max-width: 680px)" srcset="assets/port-night-small.webp">
+            <img src="assets/port-night.webp" alt="雨后码头的灯光落在一只红色封箱上，竞价席外停泊着等待装载的货轮" width="1320" height="440" fetchpriority="high">
           </picture></template>
 
         </figure>

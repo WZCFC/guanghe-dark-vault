@@ -427,6 +427,7 @@
       if (screen === 'afk') $('#afk-delivery').textContent = '';
     }
     screen = target;
+    document.body.classList.toggle('at-port-home', target === 'home');
     if (target === 'home') {
       const cover = $('#warehouse-cover');
       if (cover) cover.replaceWith(cover.content);
