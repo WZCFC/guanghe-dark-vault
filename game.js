@@ -31,6 +31,11 @@
   ];
   const SLOT_COST = 10;
   const SLOT_PAYOUTS = { twoCoins: 8, threeCoins: 32, allRaresOwned: 20 };
+  const SLOT_ORDERS = [
+    { id: 'regular', name: '标准件', double: SLOT_PAYOUTS.twoCoins, triple: SLOT_PAYOUTS.threeCoins, mixed: 0, stamp: 'double', target: '恰好两张币牌' },
+    { id: 'assorted', name: '拼箱件', double: 4, triple: 8, mixed: 24, stamp: 'mixed', target: '三种牌各一张' },
+    { id: 'express', name: '特快件', double: 2, triple: 50, mixed: 0, stamp: 'triple', target: '三张币牌' },
+  ];
   const SLOT_SYMBOLS = [
     { id: 'coin', label: '币牌', chance: 0.5 },
     { id: 'rare', label: '藏品牌', chance: 0.25 },
@@ -146,7 +151,7 @@
     return {
       version: SAVE_VERSION, wallet: 0, permits: 0, checkinDay: '', shareDay: '',
       afkSince: null, afkEarned: 0, afkCoins: 0, afkClaimDay: '', afkClaimedToday: 0,
-      afkBonusPoints: 0, afkBonusToday: 0, afkBonusEarned: 0, scratchCards: 0, lastScratch: null, slotLocks: 0,
+      afkBonusPoints: 0, afkBonusToday: 0, afkBonusEarned: 0, scratchCards: 0, lastScratch: null, slotLocks: 0, slotStamps: [],
       participationDay: '', participationToday: 0, milestoneRuns: 0,
       claimed: [], started: 0, finished: 0, eligibleRuns: 0, reportsShared: 0,
       communityVisits: 0, communityOfficialClicks: 0, bestNet: null, history: [], collection: [], run: null, notes: {}, lastSpin: null,
@@ -220,26 +225,39 @@
     return SLOT_SYMBOLS[SLOT_SYMBOLS.length - 1].id;
   }
 
-  function spinSlots(state, random, lockCoin) {
+  function slotPattern(reels) {
+    const coins = reels.filter(symbol => symbol === 'coin').length;
+    if (coins === 3) return 'triple';
+    if (coins === 2) return 'double';
+    if (new Set(reels).size === 3) return 'mixed';
+    if (reels.every(symbol => symbol === reels[0])) return reels[0];
+    return 'none';
+  }
+
+  function spinSlots(state, random, lockCoin, order) {
     const reels = Array.from({ length: 3 }, (_, index) => lockCoin && index === 0 ? 'coin' : rollSymbol(random));
     const result = { reels, coins: 0, permits: 0, collectible: null };
     if (lockCoin) {
       state.slotLocks--;
       result.lockCoin = true;
     }
-    const coinsShown = reels.filter(id => id === 'coin').length;
-    if (coinsShown === 3) result.coins = SLOT_PAYOUTS.threeCoins;
-    else if (coinsShown === 2) result.coins = SLOT_PAYOUTS.twoCoins;
-    else if (reels.every(id => id === 'permit')) {
+    if (order.id !== 'regular') result.order = order.id;
+    const pattern = slotPattern(reels);
+    if (['triple', 'double', 'mixed'].includes(pattern)) result.coins = order[pattern];
+    else if (pattern === 'permit') {
       state.permits++;
       result.permits = 1;
-    } else if (reels.every(id => id === 'rare')) {
+    } else if (pattern === 'rare') {
       const remaining = COLLECTION_ITEMS.filter(item => item.quality === 'red' && !state.collection.includes(item.name));
       if (remaining.length) {
         const drop = remaining[Math.floor(random() * remaining.length)];
         state.collection.push(drop.name);
         result.collectible = drop.name;
       } else result.coins = SLOT_PAYOUTS.allRaresOwned;
+    }
+    if (pattern === order.stamp && !(state.slotStamps ?? []).includes(order.id)) {
+      (state.slotStamps ??= []).push(order.id);
+      result.newStamp = true;
     }
     state.wallet += result.coins - SLOT_COST;
     state.lastSpin = result;
@@ -507,11 +525,15 @@
         state.wallet += reward.coins;
         return { ...accepted('scratch-revealed'), coins: reward.coins };
       }
-      case 'spin-slots':
+      case 'spin-slots': {
         if (state.wallet < SLOT_COST) return refused('光核币不足，无法转动。');
         if (action.lockCoin && !state.slotLocks) return refused('当前没有币牌锁定器。');
-        spinSlots(state, random, action.lockCoin);
+        const order = SLOT_ORDERS.find(item => item.id === (action.order ?? 'regular'));
+        if (!order) return refused('请选择有效货单。');
+        if (action.lockCoin && order.id !== 'regular') return refused('币牌锁定器仅用于标准件货单。');
+        spinSlots(state, random, action.lockCoin, order);
         return accepted('slots-spun');
+      }
       case 'checkin': {
         const today = dayKey(now);
         if (state.checkinDay === today) return refused('今天已经签到。');
@@ -599,7 +621,7 @@
   const api = {
     ROUNDS, START_CHIPS, PARTICIPATION, CHECK_IN, SHARE, PERMIT_COST, MIN_ELIGIBLE_ROUNDS,
     AFK_INTERVAL, AFK_COINS, AFK_LIMIT, AFK_CAP, AFK_DAILY_CAP, AFK_RANKS, AFK_CARD_STEP, afkStatus,
-    SCRATCH_REWARDS, SLOT_COST, SLOT_PAYOUTS, SLOT_SYMBOLS,
+    SCRATCH_REWARDS, SLOT_COST, SLOT_PAYOUTS, SLOT_SYMBOLS, SLOT_ORDERS, slotPattern,
     SAVE_VERSION, PARTICIPATION_AWARDS, PARTICIPATION_BID_STEP, CHIPS_PER_PROFIT_COIN, PROFIT_COIN_CAP, RISK, LATE_RECOVERY,
     RIVALS, rivalBalances, MILESTONES, SHOP_ITEMS, GRADES, COLLECTION_ITEMS, createState, dayKey, turnToken, chipsLeft, cargoValue, nextRisk,
     boxItems, restoreCollection, restoreState, participationBidFloor, participationProgress, participationStatus,

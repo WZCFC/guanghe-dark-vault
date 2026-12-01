@@ -156,55 +156,56 @@
     return '本次未命中';
   }
 
-  function slots(state, spinning = false) {
-    const result = state.lastSpin;
-    const reels = result?.reels ?? ['empty', 'empty', 'empty'];
-    const symbols = Object.fromEntries(game.SLOT_SYMBOLS.map(({ id, label }) => [id, label]));
-    const [coin, rare, permit] = game.SLOT_SYMBOLS.map(symbol => symbol.chance);
-    const [tripleCoin, doubleCoin, tripleRare, triplePermit] = [coin ** 3, 3 * coin ** 2 * (1 - coin), rare ** 3, permit ** 3];
-    const miss = 1 - tripleCoin - doubleCoin - tripleRare - triplePermit;
-    const formatOdds = new Intl.NumberFormat('zh-CN', { style: 'percent', maximumFractionDigits: 2 });
-    const rules = [
-      ['三张币牌', `${game.SLOT_PAYOUTS.threeCoins} 光核币`, tripleCoin],
-      ['恰好两张币牌', `${game.SLOT_PAYOUTS.twoCoins} 光核币`, doubleCoin],
-      ['三张藏品牌', '1 件未解锁红色藏品', tripleRare],
-      ['三张道具牌', '护运签 ×1', triplePermit],
-      ['其他组合', '本次无掉落', miss],
-    ];
-    const narrative = result ? `本次余额 ${signed(result.coins - game.SLOT_COST)} 光核币` : '';
-    const canSpin = state.wallet >= game.SLOT_COST;
-    const locks = state.slotLocks ?? 0;
-    const face = id => `<div class="slot-reel" data-symbol="${safe(id)}"><span class="slot-icon" aria-hidden="true"></span><span>${safe(symbols[id] ?? '—')}</span></div>`;
+  function slots(state, spinning = false, orderId = 'regular', practiceResult = null) {
+    const orders = game.SLOT_ORDERS;
+    const order = orders.find(item => item.id === orderId) ?? orders[0];
+    const result = practiceResult ?? state.lastSpin;
+    const lastOrder = orders.find(item => item.id === result?.order) ?? orders[0];
+    const pattern = result && game.slotPattern(result.reels);
+    const cost = game.SLOT_COST;
+    const busy = spinning ? 'disabled' : '';
+    const symbols = Object.fromEntries(game.SLOT_SYMBOLS.map(item => [item.id, item.label]));
+    const sequence = Object.keys(symbols);
+    const reels = result?.reels ?? sequence;
+    const paid = result && (result.coins > 0 || result.permits || result.collectible);
+    const face = id => `<div class="slot-reel" data-symbol="${safe(id)}"><i class="slot-icon" aria-hidden="true"></i><span>${symbols[id]}</span></div>`;
     const tracks = reels.map((id, index) => {
-      const sequence = Object.keys(symbols);
       const pinned = result?.lockCoin && index === 0;
-      const strip = spinning && !pinned ? [...sequence.slice(index), ...sequence, ...sequence.slice(0, index), id] : [id];
-      return `<div class="slot-window${pinned ? ' slot-pinned' : ''}"><div class="slot-track">${strip.map(face).join('')}</div>${pinned ? '<span class="slot-pin">已锁定</span>' : ''}</div>`;
+      const strip = spinning && !pinned ? [...sequence.slice(index), ...sequence, ...sequence.slice(0,index), id] : [id];
+      const hit = paid && !spinning && (pattern !== 'double' || id === 'coin');
+      return `<div class="slot-window${pinned ? ' slot-pinned' : ''}${hit ? ' rail-hit' : ''}"><div class="slot-track">${strip.map(face).join('')}</div>${pinned ? '<span class="slot-pin">已锁</span>' : ''}</div>`;
     }).join('');
-    return `<div class="slots-layout">
-      <article class="panel slot-board" aria-label="老虎机操作台">
-        <div class="slot-head"><h2>转动结果</h2><span class="collection-count">余额 ${amount(state.wallet)} 光核币</span></div>
-        <div class="slot-reels${spinning ? ' spinning' : ''}" ${spinning ? 'aria-hidden="true"' : 'aria-label="当前三个图案"'}>${tracks}</div>
-        <p class="slot-result" role="status">${spinning ? '转动中…' : safe(slotResult(result))}</p>
-        <p class="slot-accounting">${spinning ? '' : `${narrative}${result?.lockCoin ? ' · 消耗锁定器 ×1' : ''}`}</p>
-        ${!spinning && result?.collectible ? unlockDisplay([result.collectible]) : ''}
-        <div class="slot-lock-control">
-          <label><input id="slot-lock-coin" type="checkbox" ${locks && canSpin && !spinning ? '' : 'disabled'}>
-            <span>锁定首格币牌 <strong class="mono">×${amount(locks)}</strong></span></label>
-          ${locks ? '<span>锁定时仅可获得光核币</span>' : '<a href="#shop" data-nav="shop" class="text-button">去商店兑换</a>'}
-        </div>
-        <div class="slot-actions"><button type="button" data-action="spin-slots" class="button primary" ${canSpin && !spinning ? '' : 'disabled'}>转一次 · ${game.SLOT_COST} 光核币</button>
-          ${canSpin || spinning ? '' : '<p>光核币不足</p>'}
+    const description = { regular: `两币返 ${orders[0].double}`, assorted: `三色返 ${orders[1].mixed}`, express: `三币返 ${orders[2].triple}` };
+    const match = { double: '两张币牌', triple: '三张币牌', mixed: '三色各一', rare: '三张藏品牌', permit: '三张道具牌', none: '未组成兑奖图案' };
+    const choices = orders.map(item => `<button type="button" data-action="slot-order" data-order="${item.id}" aria-pressed="${item.id === order.id}" ${busy}><strong>${item.name}</strong><span>${description[item.id]}</span></button>`).join('');
+    const stamps = state.slotStamps ?? [];
+    const stampList = orders.map(item => `<li class="${stamps.includes(item.id) ? 'inked' : ''}"><i aria-hidden="true">${stamps.includes(item.id) ? '印' : '◇'}</i><strong>${item.name}</strong><span>${item.target} · ${stamps.includes(item.id) ? '已盖章' : '待收集'}</span></li>`).join('');
+    const detail = result?.collectible && practiceResult ? `模拟抽中「${safe(result.collectible)}」` : safe(slotResult(result));
+    const resultBody = spinning ? '正在配货…' : result ? detail : '等待首张货单';
+    const net = result ? result.coins - cost : 0;
+    return `<div class="rail-layout">
+      <article class="rail-machine" aria-label="金轨配货机">
+        <header class="rail-marquee"><h2>金轨<br>配货机</h2></header>
+        <div class="rail-deck"><div class="rail-instruments"><span class="rail-signal">${spinning ? '运行中' : result ? '已停轮' : '就绪'}</span><span>钱包 <b>${amount(state.wallet)}</b> 光核币</span></div>
+          <div class="slot-reels${spinning ? ' spinning' : ''}" aria-label="${result ? '本次三个图案' : '待机图案'}">${tracks}</div>
+          <fieldset class="rail-orders"><legend>选择货单</legend><div>${choices}</div></fieldset>
+          <p class="rail-rate">两张币牌返 <b>${order.double}</b> · 三张币牌返 <b>${order.triple}</b> · 三色各一返 <b>${order.mixed}</b></p>
+          ${order.id === 'regular' ? `<label class="rail-lock"><input type="checkbox" id="slot-lock-coin" ${state.slotLocks && !spinning ? '' : 'disabled'}>锁定首格为币牌 <span>持有 ×${amount(state.slotLocks ?? 0)}</span></label>` : ''}
+          <div class="rail-controls"><button class="rail-pull" data-action="spin-slots" ${state.wallet >= cost && !spinning ? '' : 'disabled'}><i aria-hidden="true"></i>发车 <span>−${cost} 光核币</span></button>
+          <button class="rail-demo" data-action="try-slots" ${busy}>免费试机</button></div>
+          ${state.wallet < cost && !spinning ? '<p class="rail-funds">钱包不足 10 币，可免费试机或<a href="#supply" data-nav="supply">去领补给 ↗</a></p>' : ''}
         </div>
       </article>
-      <template data-help-extra="slots">
-        <table class="slot-odds">
-          <caption>图案、掉落与概率</caption>
-          <thead><tr><th scope="col">组合</th><th scope="col">产出</th><th scope="col">概率</th></tr></thead>
-          <tbody>${rules.map(([name, reward, odds]) => `<tr><th scope="row">${name}</th><td>${reward}</td><td class="mono">${formatOdds.format(odds)}</td></tr>`).join('')}</tbody>
-        </table>
-        <p>锁定首格后，其余两格仍独立转动。25% 获得 ${game.SLOT_PAYOUTS.threeCoins} 币，50% 获得 ${game.SLOT_PAYOUTS.twoCoins} 币，25% 无掉落。</p>
-      </template>
+      <aside class="rail-log">
+        <section class="rail-ticket" aria-label="本次结算"><header><span>${practiceResult ? '试机收据 · 未入账' : '配货收据'}</span><b>${result && !spinning ? lastOrder.name : '待出票'}</b></header>
+        <p class="slot-result" role="status">${resultBody}</p>
+        ${result && !spinning ? `<p class="rail-combo">${match[pattern]} · ${lastOrder.name}${pattern === 'rare' && result.coins ? ' · 红藏已集齐' : ''}</p><div class="rail-bill"><span>投币 <b>−${cost}</b></span><span>返币 <b>+${result.coins}</b></span></div><p class="rail-total">${practiceResult ? '模拟净额' : '钱包净变动'} <strong>${signed(net)} 币</strong></p>
+        ${result.lockCoin ? '<p>使用锁定器 ×1</p>' : ''}${result.newStamp && !practiceResult ? `<p class="rail-seal">新货印 · ${lastOrder.name}</p>` : ''}` : '<p>停轮后在这里核对图案、返币和净额。</p>'}
+        ${result?.collectible && !spinning && !practiceResult ? unlockDisplay([result.collectible]) : ''}
+        </section>
+        <section class="rail-ledger"><h3>我的货印 <span>${stamps.length} / 3</span></h3><ul>${stampList}</ul><p>正式发车时，选中对应货单并达成图案即可盖章。</p></section>
+        <details class="rail-help"><summary>掉落与概率</summary><div><p>每格独立抽取。币牌 50%，藏品牌和道具牌各 25%。货单只改变返币。</p><p>恰好两币 37.5%，三币 12.5%，三色各一 18.75%。三张藏品牌或三张道具牌各约 1.56%，分别解锁红色藏品或获得护运签。红藏集齐后改返 20 币。</p><p>锁定器仅限标准件。首格固定后，两币 50%、三币 25%、其余 25% 无掉落。试机使用相同规则，钱包、道具和货印均不入账。</p></div></details>
+      </aside>
     </div>`;
   }
 
