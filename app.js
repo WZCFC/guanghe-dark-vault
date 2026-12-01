@@ -50,7 +50,10 @@
   }
 
   function applySession(snapshot) {
-    if (accountName !== snapshot.username) practiceResult = null;
+    if (accountName !== snapshot.username) {
+      practiceResult = null;
+      $('#afk-delivery').textContent = '';
+    }
     accountName = snapshot.username;
     clockSkew = snapshot.now - Date.now();
     sessionExpected = Boolean(accountName);
@@ -253,13 +256,22 @@
       $('#afk-preview').textContent = claimable ? `${view.amount(total)} 币可领` : '查看进度';
       return;
     }
+    const capped = bank.claimedToday >= game.AFK_DAILY_CAP;
+    const dockState = capped ? 'capped' : bank.full ? 'full' : claimable ? 'ready' : 'waiting';
+    const dock = $('#afk');
+    if (dock.dataset.state !== dockState) {
+      dock.dataset.state = dockState;
+      $('#afk-signal').textContent = { capped: '今日额度已用完', full: '仓满待领', ready: '补给可领取', waiting: '等待入库' }[dockState];
+    }
+    dock.dataset.rank = String(bank.rankIndex + 1);
     $('#afk-amount').textContent = view.amount(total);
     $('#afk-extra').hidden = !bank.bonus && !bank.cards;
     $('#afk-extra').textContent = [
       bank.bonus ? `含成长加成 +${bank.bonus} 币` : '',
       bank.cards ? `另领刮刮卡 ×${bank.cards}` : '',
     ].filter(Boolean).join(' · ');
-    $('#afk-stock').textContent = `已存 ${view.amount(bank.coins)} 光核币${bank.coins > game.AFK_CAP ? '（含旧版结转）' : ''}`;
+    $('#afk-stock').textContent = bank.coins > game.AFK_CAP
+      ? `${view.amount(bank.coins)} 币（含旧版结转）` : `${view.amount(bank.coins)} / ${game.AFK_CAP} 币`;
     $('#afk-meter').max = Math.max(game.AFK_CAP, bank.coins);
     $('#afk-meter').value = bank.coins;
     $('#afk-claim').disabled = !claimable;
@@ -268,7 +280,7 @@
     $('#afk-level').textContent = `Lv.${bank.rankIndex + 1}`;
     $('#afk-rank').textContent = bank.rank.name;
     $('#afk-level-label').textContent = bank.nextRank
-      ? `累计基础领取 ${view.amount(bank.earned)} / ${bank.nextRank.threshold} 币升级` : '已升至最高级';
+      ? `再领 ${view.amount(bank.nextRank.threshold - bank.earned)} 基础币，升至${bank.nextRank.name}` : '已升至最高级';
     $('#afk-level-meter').hidden = !bank.nextRank;
     if (bank.nextRank) {
       $('#afk-level-meter').max = bank.nextRank.threshold - bank.rank.threshold;
@@ -281,14 +293,13 @@
     $('#afk-card-meter').value = bank.cardProgress;
     const cards = state.scratchCards ?? 0;
     $('#afk-open-cards').hidden = !cards;
-    $('#afk-open-cards').textContent = `已持有 ${view.amount(cards)} 张 · 去刮卡 →`;
+    $('#afk-cards-owned').textContent = view.amount(cards);
     const seconds = Math.ceil(bank.nextIn / 1000);
     const minutes = Math.floor(seconds / 60);
     const stamp = `${String(minutes).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
-    const accrual = bank.full ? '已存满。' : `距离下次累积 ${stamp}。`;
-    $('#afk-status').textContent = bank.claimedToday >= game.AFK_DAILY_CAP
-      ? `今日已领满，库存明天可领。${accrual}` : accrual;
-    $('#afk-storage-note').hidden = canPersist;
+    const accrual = bank.full ? '库存已满，入库暂停。' : `下一枚入库  ${stamp}`;
+    $('#afk-status').textContent = capped ? `北京时间 00:00 恢复领取。 ${accrual}` : accrual;
+    $('#afk-storage-note').hidden = canPersist || Boolean(accountName);
   }
 
   function renderCollection() {
@@ -389,7 +400,11 @@
   function showScreen(name, { push = true, focus = true } = {}) {
     const target = pages.has(name) ? name : 'home';
     const changed = target !== screen;
-    if (changed) { guidance.close(); guidance.dismiss(); }
+    if (changed) {
+      guidance.close();
+      guidance.dismiss();
+      if (screen === 'afk') $('#afk-delivery').textContent = '';
+    }
     screen = target;
     if (target === 'home') {
       const cover = $('#warehouse-cover');
@@ -867,7 +882,16 @@
       card.classList.add('scratch-revealed');
       fx.confirm(card, 'win', true);
     }
-    if (result.effect === 'afk-claimed') fx.confirm($('#afk-amount'), 'wallet');
+    if (result.effect === 'afk-claimed' && screen === 'afk') {
+      const receipt = $('#afk-delivery');
+      receipt.textContent = [
+        `已入账 +${result.coins} 光核币`,
+        result.bonus ? `含成长加成 +${result.bonus} 币` : '',
+        result.cards ? `刮刮卡 ×${result.cards}` : '',
+      ].filter(Boolean).join(' · ');
+      fx.confirm(receipt, 'wallet');
+      return;
+    }
     const messages = {
       'checked-in': `签到完成 · +${game.CHECK_IN} 光核币`,
       exchanged: result.item ? `已兑换 1 ${result.item.unit}${result.item.name}。` : '',

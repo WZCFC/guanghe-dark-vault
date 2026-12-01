@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="application-version" content="34">
+  <meta name="application-version" content="35">
   <meta name="theme-color" content="#edf0ef">
   <meta name="description" content="光核玩家社区实践活动。搜集箱签线索，暗标竞价，再决定继续搜仓还是带货撤离。">
   <title>暗仓竞拍 · 光核实践活动</title>
@@ -50,13 +50,14 @@
   </script>
   <link rel="stylesheet" href="styles.css?v=31">
   <link rel="stylesheet" href="rail-slots.css?v=34">
+  <link rel="stylesheet" href="supply-dock.css?v=35">
   <script src="game.js?v=33" defer></script>
   <script src="views.js?v=34" defer></script>
   <script src="guide.js?v=33" defer></script>
   <script src="sound.js?v=25" defer></script>
   <script src="feedback-fx.js?v=31" defer></script>
   <script src="survey.js?v=26" defer></script>
-  <script src="app.js?v=33" defer></script>
+  <script src="app.js?v=35" defer></script>
   <script src="welcome.js?v=33" defer></script>
   <link rel="stylesheet" href="pages.css?v=25">
 </head>
@@ -243,46 +244,51 @@
         </div>
       </section>
 
-      <section id="afk" class="section afk-page" hidden tabindex="-1" aria-labelledby="afk-heading">
-        <div class="section-head">
+      <section id="afk" class="section dock" hidden tabindex="-1" aria-labelledby="afk-heading">
+        <header class="section-head dock-harbor">
+          <a class="dock-back" href="#supply" data-nav="supply">返回补给</a>
           <h1 id="afk-heading" data-help-topic="afk">离线补给</h1>
-          <p id="afk-storage-note" hidden>浏览器存档不可用，收益仅在当前页面累计。</p>
-          <a class="text-button section-link" href="#supply" data-nav="supply">返回补给</a>
-        </div>
-        <article class="panel afk-tray" aria-label="待领取补给">
-          <div class="afk-ledger">
-            <span class="afk-label">本次可领取</span>
-            <p class="afk-total"><strong class="mono" id="afk-amount">0</strong> 光核币</p>
-            <p id="afk-extra" class="afk-extra" hidden></p>
-            <progress id="afk-meter" aria-label="离线补给累积进度" max="48" value="0"></progress>
-            <p id="afk-stock" class="afk-timer"></p>
-            <p id="afk-status" class="afk-timer"></p>
+          <p class="dock-signal"><i aria-hidden="true"></i><span id="afk-signal">等待入库</span></p>
+        </header>
+        <p id="afk-storage-note" hidden>浏览器存档不可用，收益仅在当前页面累计。</p>
+
+        <article class="dock-desk" aria-label="补给发放台">
+          <div class="dock-dispatch">
+            <h2>本次可领取</h2>
+            <p class="dock-amount"><strong id="afk-amount">0</strong><span>光核币</span></p>
+            <p id="afk-extra" hidden></p>
+            <div class="dock-actions">
+              <button type="button" class="dock-claim" id="afk-claim" data-action="claim-afk" disabled>领取补给</button>
+              <a href="#shop" data-nav="shop">光核币商店</a>
+            </div>
+            <p id="afk-delivery" role="status" aria-atomic="true"></p>
           </div>
-          <div class="afk-claim">
-            <button type="button" class="button primary" data-action="claim-afk" id="afk-claim" disabled>领取补给</button>
-            <a class="text-button section-link" href="#shop" data-nav="shop">去光核币商店 <span aria-hidden="true">→</span></a>
-          </div>
+          <section class="dock-stock" aria-labelledby="dock-stock-heading">
+            <div class="dock-stock-title"><h2 id="dock-stock-heading">仓内库存</h2><span id="afk-stock"></span></div>
+            <div class="dock-gauge"><progress id="afk-meter" aria-label="离线补给库存" max="48" value="0"></progress></div>
+            <p id="afk-status"></p>
+            <dl class="dock-spec"><div><dt>入库速度</dt><dd id="afk-rate"></dd></div><div><dt>仓储上限</dt><dd id="afk-cap"></dd></div></dl>
+          </section>
         </article>
-        <dl class="afk-terms">
-          <div><dt>积累速度</dt><dd id="afk-rate"></dd></div>
-          <div><dt>存放上限</dt><dd id="afk-cap"></dd></div>
-          <div><dt>今日基础领取</dt><dd id="afk-daily"></dd></div>
-          <div><dt>累计基础领取</dt><dd id="afk-earned"></dd></div>
-        </dl>
-        <article class="panel afk-growth" aria-labelledby="afk-rank">
-          <div>
-            <div class="afk-growth-head"><span class="shop-category mono" id="afk-level"></span><h2 id="afk-rank"></h2></div>
+
+        <div class="dock-records">
+          <section class="dock-logbook" aria-labelledby="afk-rank">
+            <div class="dock-record-head"><div class="dock-rank-badge" aria-hidden="true"><i></i><i></i><i></i></div>
+              <div><span class="dock-caption">站点成长</span><h2 id="afk-rank"></h2></div><strong id="afk-level"></strong></div>
             <p id="afk-level-label"></p>
             <progress id="afk-level-meter" aria-label="补给站升级进度" max="1" value="0"></progress>
+            <dl class="dock-ledger"><div><dt>今日基础领取</dt><dd id="afk-daily"></dd></div>
+              <div><dt>累计基础领取</dt><dd id="afk-earned"></dd></div></dl>
             <p id="afk-bonus-today"></p>
-          </div>
-          <div>
-            <h2>补给刮刮卡</h2>
-            <p id="afk-card-label"></p>
+          </section>
+          <section class="dock-ticket" aria-labelledby="dock-ticket-heading">
+            <div class="dock-ticket-top"><div><h2 id="dock-ticket-heading">补给刮刮卡</h2><p id="afk-card-label"></p></div>
+              <i class="dock-ticket-emblem" aria-hidden="true"></i></div>
             <progress id="afk-card-meter" aria-label="下张刮刮卡领取进度" max="1" value="0"></progress>
-            <a id="afk-open-cards" class="text-button section-link" href="#shop" data-nav="shop" hidden></a>
-          </div>
-        </article>
+            <div class="dock-perforation" aria-hidden="true"></div>
+            <div class="dock-card-foot"><span>已持有 <b id="afk-cards-owned">0</b> 张</span><a id="afk-open-cards" href="#shop" data-nav="shop" hidden>去刮卡</a></div>
+          </section>
+        </div>
       </section>
 
       <section id="slots" class="section" hidden tabindex="-1" aria-labelledby="slots-heading">
