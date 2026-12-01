@@ -388,6 +388,10 @@
     const changed = target !== screen;
     if (changed) { guidance.close(); guidance.dismiss(); }
     screen = target;
+    if (target === 'home') {
+      const cover = $('#warehouse-cover');
+      if (cover) cover.replaceWith(cover.content);
+    }
     for (const page of pages.values()) page.hidden = page.id !== target;
     const navTarget = { rules: 'home', afk: 'supply', online: 'arena' }[target] ?? target;
     document.querySelectorAll('.top-nav [data-nav]').forEach(link => {
