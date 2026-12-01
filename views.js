@@ -22,6 +22,11 @@
     loss: { title: '亏得最多的一箱，你当时怎么估价？', prompt: '回想一下出价、扫描和撤离顺序。再遇到类似的箱签，你会改哪一步？' },
   };
 
+  function scenarioMeter(label, low, high) {
+    return `<div><dt>${label}</dt><dd>${low}–${high}%</dd>
+      <dd class="lot-scale" aria-hidden="true" style="--low:${low}%;--high:${high}%"></dd></div>`;
+  }
+
   function scenarios(state) {
     const active = state.run && game.findScenario(state.run.scenarioId);
     const ongoing = active ? `<div class="scenario-resume panel"><p><strong>${safe(active.name)}</strong>的竞拍进行中。</p>
@@ -31,15 +36,18 @@
       const affordable = state.wallet >= fee;
       const action = active ? '本局结束后可进入' : affordable ? '进入竞拍' : '光核币不足';
       // The range covers rounds 1–3 through round 5.
-      const redRange = `${game.redChance(scenario, 0)}–${game.redChance(scenario, game.ROUNDS - 1)}%`;
+      const redMin = game.redChance(scenario, 0);
+      const redMax = game.redChance(scenario, game.ROUNDS - 1);
+      const riskMax = risk[risk.length - 1];
       return `<li class="panel scenario-card" data-scenario="${safe(id)}">
-        <img class="scenario-preview" src="assets/scene-${safe(id)}-thumb.webp" alt="" width="320" height="130" loading="lazy" decoding="async">
-        <div class="scenario-card-head"><h3>${safe(name)}</h3><strong class="scenario-fee">${fee ? `${fee} 光核币` : '免费入场'}</strong></div>
-        <dl class="scenario-metrics"><div><dt>开局筹码</dt><dd class="mono">${amount(chips)}</dd></div>
-          <div><dt>红色主件概率</dt><dd class="mono">${redRange}</dd></div>
-          <div><dt>持货盘查</dt><dd class="mono">${risk[0]}–${risk[risk.length - 1]}%</dd></div></dl>
-        <button type="button" class="button small ${fee ? 'subtle' : 'primary'}" data-action="start" data-scenario-id="${safe(id)}"
-          aria-label="${safe(name)}，${action}${fee && affordable && !active ? `，消耗 ${fee} 光核币` : ''}" ${active || !affordable ? 'disabled' : ''}>${action}</button></li>`;
+        <div class="lot-plate"><img class="scenario-preview" src="assets/scene-${safe(id)}-thumb.webp" alt="" width="320" height="130" loading="lazy" decoding="async">
+          <h3>${safe(name)}</h3></div>
+        <div class="lot-instruments"><dl class="lot-chips"><dt>开局筹码</dt><dd>${amount(chips)}</dd></dl>
+          <dl class="lot-meters">${scenarioMeter('红色主件概率', redMin, redMax)}${scenarioMeter('持货盘查', risk[0], riskMax)}</dl></div>
+        <div class="lot-admit"><p><span>入场费</span><strong>${fee ? `${fee}<small> 光核币</small>` : '免费'}</strong></p>
+          <button type="button" class="button small ${fee ? 'subtle' : 'primary'}" data-action="start" data-scenario-id="${safe(id)}"
+            aria-label="${safe(name)}，${action}${fee && affordable && !active ? `，消耗 ${fee} 光核币` : ''}" ${active || !affordable ? 'disabled' : ''}>${action}</button></div></li>`;
+
     }).join('')}</ul>`;
   }
 
@@ -82,14 +90,22 @@
     const unclaimed = game.MILESTONES.filter(({ level }) => !state.claimed.includes(level));
     const ready = unclaimed.filter(({ level }) => state.milestoneRuns >= level).length;
     const milestonesNote = ready ? `${ready} 档奖励可领取` : unclaimed.length ? `下一档需 ${unclaimed[0].level} 场` : '奖励已全部领取';
-    return `<article class="panel activity-card"><h3>签到与分享</h3><ul class="activity-states">
-      <li>每日签到 <strong>${state.checkinDay === today ? '已完成' : '待签到'}</strong></li>
-      <li>分享战报 <strong>${state.shareDay === today ? '奖励已领取' : '待分享'}</strong></li></ul></article>
-      <article class="panel activity-card"><h3>每日目标</h3><p>领取有效局参与奖 <strong class="mono">${used}/${dailyMax} 场</strong></p>
-        <progress value="${used}" max="${dailyMax}" aria-label="当日参与奖进度"></progress></article>
-      <article class="panel activity-card"><h3>参与里程碑</h3><p>累计计入 <strong class="mono">${milestoneProgress}/${milestoneMax} 场</strong></p>
-        <progress value="${milestoneProgress}" max="${milestoneMax}" aria-label="累计里程碑进度"></progress>
-        <button type="button" class="text-button" data-action="hub" data-hub="activity" data-target="hub-milestones">${milestonesNote}</button></article>`;
+    const checked = state.checkinDay === today;
+    const shared = state.shareDay === today;
+    const awardSlots = game.PARTICIPATION_AWARDS.map((coins, i) =>
+      `<li class="${i < used ? 'complete' : ''}"><span>第 ${i + 1} 场</span><b>${coins} 币</b><small>${i < used ? '已领取' : '待完成'}</small></li>`).join('');
+    const stops = game.MILESTONES.map(({ level }) =>
+      `<li class="${state.milestoneRuns >= level ? 'complete' : ''}"><span>${level} 场</span><small>${state.claimed.includes(level) ? '已领' : state.milestoneRuns >= level ? '可领' : '未达'}</small></li>`).join('');
+    return `<article class="panel activity-card"><h3>签到与分享</h3>
+        <ul class="dispatch-checks"><li class="${checked ? 'complete' : ''}">每日签到<strong>${checked ? '已签到' : '待签到'}</strong></li>
+        <li class="${shared ? 'complete' : ''}">分享战报<strong>${shared ? '奖励已领取' : '待分享'}</strong></li></ul></article>
+      <article class="panel activity-card"><h3>每日目标</h3>
+        <p class="dispatch-count">有效局参与奖 <strong>${used}<small> / ${dailyMax} 场</small></strong></p>
+        <ul class="dispatch-awards" aria-label="每日参与奖领取状态">${awardSlots}</ul></article>
+      <article class="panel activity-card"><h3>参与里程碑</h3>
+        <p class="dispatch-count">累计计入 <strong>${milestoneProgress}<small> / ${milestoneMax} 场</small></strong></p>
+        <ul class="dispatch-stops" aria-label="里程碑奖励状态">${stops}</ul>
+        <button type="button" class="text-button dispatch-milestone" data-action="hub" data-hub="activity" data-target="hub-milestones">${milestonesNote}<span aria-hidden="true"> ↗</span></button></article>`;
   }
 
   const HUB_TABS = { activity: '活动与进度', discussion: '策略草稿', ranking: '个人排行' };
