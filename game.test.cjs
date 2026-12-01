@@ -458,6 +458,44 @@ test('scratch cards debit inventory and pay only the configured currency tiers',
   }
 });
 
+test('freight orders return equal average currency while rewarding different patterns', () => {
+  const samples = [0.125, 0.375, 0.625, 0.875];
+  const targets = { regular: 24, assorted: 12, express: 8 };
+  for (const order of game.SLOT_ORDERS) {
+    let gross = 0, stamps = 0, permits = 0, collectibles = 0;
+    for (const a of samples) for (const b of samples) for (const c of samples) {
+      const initial = { ...game.createState(), wallet: 10 };
+      delete initial.slotStamps;
+      const draws = [a,b,c,0];
+      const { state, effect } = act(initial, 'spin-slots', { order: order.id }, () => draws.shift());
+      const spin = state.lastSpin;
+      assert.equal(effect, 'slots-spun');
+      assert.equal(state.wallet, spin.coins);
+      gross += spin.coins;
+      permits += spin.permits;
+      collectibles += Number(Boolean(spin.collectible));
+      if (spin.newStamp) {
+        stamps++;
+        assert.deepEqual(state.slotStamps, [order.id]);
+        const repeat = [a,b,c,0];
+        const second = act({ ...state, wallet: 10 }, 'spin-slots', { order: order.id }, () => repeat.shift());
+        assert.equal(second.state.lastSpin.newStamp, undefined);
+        assert.deepEqual(second.state.slotStamps, [order.id]);
+      }
+    }
+    assert.deepEqual([gross, stamps, permits, collectibles], [448, targets[order.id], 1, 1]);
+  }
+});
+
+test('invalid freight orders and incompatible locks leave wallet, inventory and stamps intact', () => {
+  const state = { ...game.createState(), wallet: 10, slotLocks: 1 };
+  for (const detail of [{ order: 'invalid' }, { order: 'express', lockCoin: true }, { order: 'assorted', lockCoin: true }]) {
+    const result = act(state, 'spin-slots', detail);
+    assert.equal(result.changed, false);
+    assert.equal(result.state, state);
+  }
+});
+
 test('optional reel locks affect one spin and cannot create auction permits or red drops', () => {
   const old = { ...game.createState(), wallet: 16 };
   delete old.slotLocks;

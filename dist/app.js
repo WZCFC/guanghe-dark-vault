@@ -21,6 +21,8 @@
   let collectionGrade = 'all';
   let busy = false;
   let spinning = false;
+  let slotOrder = 'regular';
+  let practiceResult = null;
   let previousFocus = null;
   let noticeTimer;
   let day;
@@ -48,6 +50,7 @@
   }
 
   function applySession(snapshot) {
+    if (accountName !== snapshot.username) practiceResult = null;
     accountName = snapshot.username;
     clockSkew = snapshot.now - Date.now();
     sessionExpected = Boolean(accountName);
@@ -228,7 +231,7 @@
     $('#topics').innerHTML = view.topicList(state);
     $('#my-reports').innerHTML = view.reports(state);
     refreshActivityDialog(now);
-    if (screen === 'slots' && !spinning) $('#slots-machine').innerHTML = view.slots(state);
+    if (screen === 'slots' && !spinning) $('#slots-machine').innerHTML = view.slots(state, false, slotOrder, practiceResult);
     refreshAfk(now);
     if (recover && !focused.isConnected) restoreFocus(focused);
   }
@@ -402,7 +405,7 @@
     if (push && location.hash !== `#${target}`) window.history.pushState(null, '', `#${target}`);
     refreshAfk(gameNow());
     if (target === 'collection' && changed) renderCollection();
-    if (target === 'slots' && changed && !spinning) $('#slots-machine').innerHTML = view.slots(state);
+    if (target === 'slots' && changed && !spinning) $('#slots-machine').innerHTML = view.slots(state, false, slotOrder, practiceResult);
     if (target === 'arena') {
       if (changed) renderArena(true);
       if (focus) focusStage();
@@ -716,36 +719,54 @@
     fx.confirm($('#scan-detail'), 'inspected');
   }
 
-  async function spinSlots(button) {
-    if (spinning) return;
+  async function spinSlots(button, practice) {
+    if (spinning || busy) return;
     spinning = true;
     const wasFocused = document.activeElement === button;
-    button.disabled = true;
-    const result = await update({ type: 'spin-slots', lockCoin: Boolean($('#slot-lock-coin')?.checked) });
-    const payout = result?.effect === 'slots-spun' ? result.state.lastSpin : null;
-    if (payout && screen === 'slots' && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-      $('#slots-machine').innerHTML = view.slots({ ...state, wallet: state.wallet - payout.coins }, true);
-      await new Promise(resolve => {
-        const lastTrack = $('.slot-window:last-child .slot-track');
-        const timeout = window.setTimeout(resolve, 810);
-        lastTrack.addEventListener('animationend', () => { window.clearTimeout(timeout); resolve(); }, { once: true });
-      });
-    }
-    spinning = false;
-    renderHome();
-    if (screen === 'slots') {
-      if (wasFocused && document.activeElement === document.body) $('[data-action="spin-slots"]:enabled')?.focus({ preventScroll: true });
-      if (payout) {
-        const collectible = payout.collectible;
-        const won = payout.coins > 0 || payout.permits > 0;
-        fx.confirm($(collectible ? '#slots .unlock-display' : '#slots .slot-result'), collectible ? 'collect' : won ? 'win' : 'miss', Boolean(collectible || won));
-        window.DarkVaultSound.cue(collectible ? 'collect' : won ? 'win' : 'loss');
-        fx.walletDelta(payout.coins - game.SLOT_COST);
-        if (payout.coins) fx.confirm($('#wallet-count'), 'wallet');
-        announce(view.slotResult(payout));
+    const action = { type: 'spin-slots', order: slotOrder, lockCoin: Boolean($('#slot-lock-coin')?.checked) };
+    $('#slots-machine').querySelectorAll('button, input').forEach(control => { control.disabled = true; });
+    let payout, message;
+    try {
+      const result = practice
+        ? game.reduce({ ...game.createState(), wallet: game.SLOT_COST, collection: [...state.collection],
+            slotStamps: [...(state.slotStamps ?? [])], slotLocks: state.slotLocks ?? 0 }, action)
+        : await update(action);
+      message = result?.message;
+      if (result?.effect === 'slots-spun') {
+        payout = result.state.lastSpin;
+        practiceResult = practice ? payout : null;
+        if (screen === 'slots' && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+          const display = practice ? state : { ...state, wallet: state.wallet - payout.coins, slotStamps: payout.newStamp ? state.slotStamps.filter(id => id !== slotOrder) : state.slotStamps };
+          $('#slots-machine').innerHTML = view.slots(display, true, slotOrder, practiceResult);
+          window.DarkVaultSound.cue('round');
+          await new Promise(resolve => {
+            const timeout = window.setTimeout(resolve, 850);
+            $('.slot-window:last-child .slot-track')?.addEventListener('animationend', () => {
+              window.clearTimeout(timeout);
+              resolve();
+            }, { once: true });
+          });
+        }
       }
-      else if (result?.message) announce(result.message, 'error');
+    } finally {
+      spinning = false;
+      renderHome();
     }
+    if (screen !== 'slots') return;
+    if (wasFocused && document.activeElement === document.body) {
+      const selector = practice ? '[data-action="try-slots"]' : '[data-action="spin-slots"]:enabled';
+      ($(selector) ?? $('[data-action="try-slots"]'))?.focus({ preventScroll: true });
+    }
+    if (!payout) {
+      if (message) announce(message, 'error');
+      return;
+    }
+    const net = payout.coins - game.SLOT_COST;
+    const won = net > 0 || payout.permits > 0;
+    fx.confirm($('#slots .rail-ticket'), payout.collectible ? 'collect' : won ? 'win' : 'miss', !practice && Boolean(payout.collectible || won));
+    window.DarkVaultSound.cue(payout.collectible ? 'collect' : won ? 'win' : 'loss');
+    if (!practice) fx.walletDelta(net);
+    announce(`${practice ? '免费试机，' : ''}${view.slotResult(payout)}。${practice ? '模拟净额' : '钱包净变动'} ${view.signed(net)} 币。`);
   }
 
   async function handleButton(button) {
@@ -809,7 +830,14 @@
       return download(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), '暗仓竞拍-试玩统计.json');
     }
     if (action === 'bid-step') return stepBid(Number(button.dataset.step));
-    if (action === 'spin-slots') return spinSlots(button);
+    if (action === 'slot-order') {
+      if (spinning || !game.SLOT_ORDERS.some(item => item.id === button.dataset.order)) return;
+      slotOrder = button.dataset.order;
+      $('#slots-machine').innerHTML = view.slots(state, false, slotOrder, practiceResult);
+      $('#slots [aria-pressed="true"]')?.focus({ preventScroll: true });
+      return;
+    }
+    if (action === 'spin-slots' || action === 'try-slots') return spinSlots(button, action === 'try-slots');
 
     let result;
     switch (action) {
