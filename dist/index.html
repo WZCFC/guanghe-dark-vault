@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="application-version" content="36">
+  <meta name="application-version" content="37">
   <meta name="theme-color" content="#edf0ef">
   <meta name="description" content="光核玩家社区实践活动。搜集箱签线索，暗标竞价，再决定继续搜仓还是带货撤离。">
   <title>暗仓竞拍 · 光核实践活动</title>
@@ -16,7 +16,7 @@
         cover.as = 'image';
         cover.fetchPriority = 'high';
         cover.href = matchMedia('(max-width: 680px)').matches
-          ? 'assets/warehouse-mobile.webp?v=29' : 'assets/warehouse.webp?v=29';
+          ? 'assets/auction-hall-small.webp' : 'assets/auction-hall.webp';
         document.head.append(cover);
       }
       const key = 'guanghe-dark-vault-theme';
@@ -48,7 +48,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=31">
+  <link rel="stylesheet" href="styles.css?v=37">
   <link rel="stylesheet" href="rail-slots.css?v=34">
   <link rel="stylesheet" href="supply-dock.css?v=35">
   <link rel="stylesheet" href="collection-gallery.css?v=36">
@@ -99,7 +99,7 @@
         <div class="hero-copy">
           <p class="eyebrow"><span class="signal" aria-hidden="true"></span>光核玩家社区 · 仓储拍卖</p>
           <h1 id="hero-title" data-help-topic="home">暗仓<span>竞拍</span></h1>
-          <p class="hero-lede">扫一眼箱内线索，押下你的暗标。带货撤离，还是再赌一箱？</p>
+          <p class="hero-lede">扫一眼箱内线索，押下你的暗标。<br>带货撤离，还是再赌一箱？</p>
           <div class="hero-actions">
             <button type="button" class="button primary" data-action="choose-scenario">单人开拍</button>
             <a class="button subtle" href="#online" data-nav="online">真人竞拍</a>
@@ -110,8 +110,8 @@
         </div>
         <figure class="hero-illustration">
           <template id="warehouse-cover"><picture>
-            <source media="(max-width: 680px)" srcset="assets/warehouse-mobile.webp?v=29">
-            <img src="assets/warehouse.webp?v=29" alt="一只黄铜包角、封着红蜡印的货箱停在仓库灯下" width="1260" height="420" fetchpriority="high">
+            <source media="(max-width: 680px)" srcset="assets/auction-hall-small.webp">
+            <img src="assets/auction-hall.webp" alt="晨光照进港口拍卖大厅，吊机将一只挂着红色封签的货箱缓缓放向圆形竞拍台" width="1320" height="440" fetchpriority="high">
           </picture></template>
 
         </figure>
