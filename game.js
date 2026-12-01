@@ -327,7 +327,7 @@
     }
     state.started++;
     state.run = {
-      id: displayTag(state.started), startedAt: now, expiresAt: now + DURATION,
+      id: displayTag(state.started), trackingId: globalThis.crypto?.randomUUID?.(), startedAt: now, expiresAt: now + DURATION,
       scenarioId: scenario.id, entryFee: scenario.fee,
       rivalBudgeted: true,
       index: 0, phase: 'auction', scans: 2, spent: 0, cargo: [], seized: [],
@@ -406,7 +406,7 @@
     const participation = milestoneCredited ? reward.nextCoins : 0;
     const bonus = Math.min(PROFIT_COIN_CAP, Math.max(0, Math.floor(net / CHIPS_PER_PROFIT_COIN)));
     const report = {
-      id: run.id, reason, finishedAt: now, duration: Math.min(DURATION, Math.max(0, now - run.startedAt)),
+      id: run.id, trackingId: run.trackingId, reason, finishedAt: now, duration: Math.min(DURATION, Math.max(0, now - run.startedAt)),
       rounds, gross, net, recovered, spent: run.spent, participation, bonus, eligible, milestoneCredited,
       scenarioId: run.scenarioId ?? SCENARIOS[0].id, entryFee: run.entryFee ?? 0,
       legacyEconomy: Boolean(run.legacyEconomy),
