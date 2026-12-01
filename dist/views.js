@@ -224,34 +224,64 @@
         ${balance(report.net)}<button type="button" class="button subtle small" data-action="share-dialog" data-id="${safe(report.id)}" aria-label="查看 ${safe(report.id)} 战报">战报</button></div>`).join('')}</div>`;
   }
 
+  // The monochrome atlas uses the same eight-column catalog order as the item art.
+  const profileSlots = new Map(game.COLLECTION_ITEMS.map((item, index) => [item.artId, index]));
+  const galleryArt = item => `assets/gallery/${item.artId}.webp`;
+
+  function galleryStage(owned, item) {
+    const current = owned.indexOf(item);
+    const name = item ? safe(item.name) : '展台待入藏';
+    return `<div class="gallery-chamber">
+        <div class="gallery-scene" aria-hidden="true"></div>
+        ${item ? `<button type="button" class="gallery-specimen" data-action="inspect-collectible" data-id="${item.artId}" aria-label="检视${name}">
+          <img src="${galleryArt(item)}" width="336" height="336" alt="" decoding="async"></button>` : ''}
+        <div class="gallery-caption${item ? ' quality-' + item.quality : ''}">
+          <span class="gallery-location">主展台</span>
+          <h2>${name}</h2>
+          <p>${item ? `<span class="gallery-quality">${QUALITY[item.quality]}</span><span>${safe(item.category)}</span>` : '竞得货箱并成功带出，即可展出第一件藏品。'}</p>
+          ${item ? `<button class="gallery-key" type="button" data-action="inspect-collectible" data-id="${item.artId}">检视藏品 <span aria-hidden="true">↗</span></button>` : '<a class="gallery-key" href="#arena" data-nav="arena">前往竞拍台 <span aria-hidden="true">→</span></a>'}
+        </div>
+      </div>
+      ${owned.length > 1 ? `<div class="gallery-selector"><button type="button" data-action="gallery-prev" aria-label="上一件展品">‹</button>
+        <span aria-live="polite" aria-atomic="true"><span class="sr-only">${name}，第 </span>${current + 1} / ${owned.length}<span class="sr-only"> 件展品</span></span>
+        <button type="button" data-action="gallery-next" aria-label="下一件展品">›</button></div>` : ''}`;
+  }
+
+  function collectionCard(item, unlocked) {
+    const grade = QUALITY[item.quality];
+    if (unlocked) {
+      return `<li class="collectible unlocked quality-${item.quality}">
+        <button type="button" class="gallery-card" data-action="inspect-collectible" data-id="${item.artId}" aria-label="检视${safe(item.name)}">
+          <span class="gallery-bay"><img src="${galleryArt(item)}" width="336" height="336" alt="" loading="lazy" decoding="async"></span>
+          <span class="gallery-tag"><strong>${safe(item.name)}</strong><span class="gallery-quality">${grade}</span></span>
+        </button></li>`;
+    }
+    const slot = profileSlots.get(item.artId);
+    return `<li class="collectible locked quality-${item.quality}">
+      <div class="gallery-bay" aria-hidden="true"><span class="gallery-profile" style="--atlas-x:${(slot % 8) * 100 / 7}%;--atlas-y:${Math.floor(slot / 8) * 100 / 6}%"></span></div>
+      <div class="gallery-tag"><span class="gallery-quality">${grade}</span><span class="gallery-lock" role="img" aria-label="未解锁"></span></div></li>`;
+  }
+
   function collection(state, filter, grade = 'all') {
     const owned = new Set(state.collection);
     const shelves = game.GRADES.filter(quality => grade === 'all' || grade === quality).map(quality => {
       const tier = game.COLLECTION_ITEMS.filter(item => item.quality === quality);
-      const cards = tier.filter(item => filter === 'all' || owned.has(item.name) === (filter === 'owned')).map(item => {
-        const unlocked = owned.has(item.name);
-        const art = unlocked
-          ? `<button class="collectible-art collectible-inspect" type="button" data-action="inspect-collectible" data-id="${item.artId}" aria-label="细看${safe(item.name)}">
-              <img src="${artUrl(item, 'thumb')}" width="160" height="160" alt="" loading="lazy" decoding="async"></button>`
-          : `<div class="collectible-art" aria-hidden="true"><span class="silhouette shape-${item.silhouette}"></span></div>`;
-        return `<li class="collectible quality-${quality} ${unlocked ? 'unlocked' : 'locked'}">
-          ${art}
-          <div class="collectible-label">${unlocked ? `<h3>${safe(item.name)}</h3>` : ''}<span class="collection-grade">${QUALITY[quality]}</span></div></li>`;
-      });
+      const cards = tier.filter(item => filter === 'all' || owned.has(item.name) === (filter === 'owned'))
+        .map(item => collectionCard(item, owned.has(item.name)));
       if (!cards.length) return '';
       const progress = tier.filter(item => owned.has(item.name)).length;
-      return `<section class="collection-tier" aria-label="${QUALITY[quality]}"><div class="collection-tier-head quality-${quality}">
-        <h2>${QUALITY[quality]}</h2><span class="mono">${progress} / ${tier.length} 已解锁</span></div><ul class="collection-shelf">${cards.join('')}</ul></section>`;
+      return `<section class="collection-tier quality-${quality}" aria-label="${QUALITY[quality]}"><div class="collection-tier-head">
+        <h3>${QUALITY[quality].slice(0, 2)}展柜</h3><span>已入藏 <b>${progress} / ${tier.length}</b></span></div><ul class="collection-shelf">${cards.join('')}</ul></section>`;
     }).join('');
-    return shelves || `<p class="collection-empty">${filter === 'owned' ? '这个筛选范围内还没有解锁藏品。' : '这个筛选范围内的藏品已全部解锁。'}</p>`;
+    return shelves || `<p class="collection-empty">${filter === 'owned' ? '所选品质暂无已入藏的藏品。' : '所选品质已全部入藏。'}</p>`;
   }
 
   function collectibleDetail(item) {
     const size = item.artId.startsWith('part-') ? 624 : 506;
-    return `<figure class="collectible-detail quality-${item.quality}">
-      <img src="${artUrl(item, 'detail')}" width="${size}" height="${size}" alt="${safe(item.name)}藏品细节图" decoding="async">
-      <figcaption><span class="quality-label quality-${item.quality}">${QUALITY[item.quality]}</span>
-        <span>${safe(item.category)} · ${safe(item.source)}</span></figcaption></figure>`;
+    return `<figure class="collectible-detail gallery-inspection quality-${item.quality}">
+      <div class="gallery-lightbox"><img src="${artUrl(item, 'detail')}" width="${size}" height="${size}" alt="${safe(item.name)}藏品细节图" decoding="async"></div>
+      <figcaption><dl><div><dt>品质</dt><dd class="gallery-quality">${QUALITY[item.quality]}</dd></div>
+        <div><dt>类别</dt><dd>${safe(item.category)}</dd></div><div><dt>来源</dt><dd>${safe(item.source)}</dd></div></dl></figcaption></figure>`;
   }
 
   function unlockDisplay(names) {
@@ -519,5 +549,5 @@
   </ol><p>完成至少 ${game.MIN_ELIGIBLE_ROUNDS} 轮、至少一笔有效出价达到该箱起拍价 +${game.PARTICIPATION_BID_STEP} 筹码，并完成结算，计作有效对局。每天前两场有效局分别发 ${game.PARTICIPATION_AWARDS.join('、')} 光核币并计入里程碑。空手和亏损均按同一额度发放。</p>`;
 
   root.DarkVaultViews = { TOPICS, amount, signed, safe, balance, scenarios, tasks, milestones, activityProgress, activityHub, hub,
-    shop, scratch, slots, slotResult, topicList, reports, collection, collectibleDetail, board, scanDetails, settlement, verdict, discussionSeed, soloDiscussion, rules };
+    shop, scratch, slots, slotResult, topicList, reports, galleryStage, collection, collectibleDetail, board, scanDetails, settlement, verdict, discussionSeed, soloDiscussion, rules };
 })(globalThis);

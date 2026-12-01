@@ -19,6 +19,8 @@
   let screen = 'home';
   let collectionFilter = 'all';
   let collectionGrade = 'all';
+  let exhibitId = null;
+  const exhibitsByName = new Map(game.COLLECTION_ITEMS.map(item => [item.name, item]));
   let busy = false;
   let spinning = false;
   let slotOrder = 'regular';
@@ -52,6 +54,7 @@
   function applySession(snapshot) {
     if (accountName !== snapshot.username) {
       practiceResult = null;
+      exhibitId = null;
       $('#afk-delivery').textContent = '';
     }
     accountName = snapshot.username;
@@ -302,9 +305,27 @@
     $('#afk-storage-note').hidden = canPersist || Boolean(accountName);
   }
 
+  function renderExhibit(step = 0) {
+    const owned = state.collection.map(name => exhibitsByName.get(name)).filter(Boolean).reverse();
+    const current = Math.max(0, owned.findIndex(item => item.artId === exhibitId));
+    const selected = owned.length ? owned[(current + step + owned.length) % owned.length] : null;
+    exhibitId = selected?.artId ?? null;
+    $('#gallery-stage').innerHTML = view.galleryStage(owned, selected);
+    if (step) $('#gallery-stage [data-action="gallery-' + (step < 0 ? 'prev' : 'next') + '"]')?.focus({ preventScroll: true });
+  }
+
   function renderCollection() {
     if (screen !== 'collection') return;
-    $('#collection-count').textContent = `${state.collection.length} / ${game.COLLECTION_ITEMS.length} 已解锁`;
+    const total = game.COLLECTION_ITEMS.length;
+    const count = state.collection.filter(name => exhibitsByName.has(name)).length;
+    $('#collection-count').textContent = `${count} / ${total}`;
+    $('#collection-progress').max = total;
+    $('#collection-progress').value = count;
+    renderExhibit();
+    renderShelves();
+  }
+
+  function renderShelves() {
     $('#collection-shelf').innerHTML = view.collection(state, collectionFilter, collectionGrade);
     document.querySelectorAll('[data-filter]').forEach(button => {
       button.setAttribute('aria-pressed', String(button.dataset.filter === collectionFilter));
@@ -789,7 +810,11 @@
     const action = button.dataset.action;
     if (action === 'filter-collection') {
       collectionFilter = button.dataset.filter;
-      renderCollection();
+      renderShelves();
+      return;
+    }
+    if (action === 'gallery-prev' || action === 'gallery-next') {
+      renderExhibit(action === 'gallery-prev' ? -1 : 1);
       return;
     }
     if (action === 'inspect-collectible') {
@@ -951,7 +976,7 @@
   });
   $('#collection-grade').addEventListener('change', event => {
     collectionGrade = event.target.value;
-    renderCollection();
+    renderShelves();
   });
   document.addEventListener('keydown', event => {
     if (event.isComposing || !document.body.classList.contains('dialog-fallback')) return;
